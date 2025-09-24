@@ -28,11 +28,11 @@ public class RouteEntity {
     private java.time.ZonedDateTime creationDate; //Поле не может быть null, Значение этого поля должно генерироваться автоматически
 
     @OneToOne(cascade = CascadeType.ALL)
-    @JoinColumn(name = "Location_id", nullable = false)
+    @JoinColumn(name = "Location_id_from", nullable = false)
     private LocationEntity from; //Поле может быть null
 
     @OneToOne(cascade = CascadeType.ALL)
-    @JoinColumn(name = "Location_id", nullable = false)
+    @JoinColumn(name = "Location_id_to", nullable = false)
     private LocationEntity to; //Поле не может быть null
 
     @Column(name = "distance", nullable = false)

@@ -4,12 +4,12 @@ import jakarta.persistence.EntityManagerFactory;
 import org.apache.commons.dbcp.BasicDataSource;
 import org.eclipse.persistence.config.PersistenceUnitProperties;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.domain.EntityScan;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.PropertySource;
 import org.springframework.core.env.Environment;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
-import org.springframework.instrument.classloading.ReflectiveLoadTimeWeaver;
 import org.springframework.orm.jpa.JpaTransactionManager;
 import org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean;
 import org.springframework.orm.jpa.vendor.EclipseLinkJpaDialect;
@@ -22,7 +22,7 @@ import java.util.Properties;
 @PropertySource("classpath:db.properties")
 @Configuration
 @EnableJpaRepositories(basePackages = {
-        "org.truskovski.is1lab.store.repository"
+        "org.truskovski.is1lab.store.*"
 })
 @EnableTransactionManagement
 public class PersistenceConfig {
@@ -33,10 +33,10 @@ public class PersistenceConfig {
     @Bean
     public DataSource dataSource() {
         BasicDataSource dataSource = new BasicDataSource();
-        dataSource.setDriverClassName("db.driver");
-        dataSource.setUrl("db.url");
-        dataSource.setUsername("db.username");
-        dataSource.setPassword("db.password");
+        dataSource.setDriverClassName("org.postgresql.Driver");
+        dataSource.setUrl("jdbc:postgresql://localhost:5432/postgres");
+        dataSource.setUsername("postgres");
+        dataSource.setPassword("postgres");
 
         return dataSource;
     }
@@ -58,7 +58,7 @@ public class PersistenceConfig {
         bean.setJpaVendorAdapter(jpaVendorAdapter());
         bean.setJpaDialect(new EclipseLinkJpaDialect());
         bean.setPersistenceUnitName("is1lab");
-        bean.setPackagesToScan("org.truskovski.is1lab.store.repository");
+        bean.setPackagesToScan("org.truskovski.is1lab.store.*");
 
         Properties properties = new Properties();
         properties.put(PersistenceUnitProperties.WEAVING, "static");
@@ -66,7 +66,7 @@ public class PersistenceConfig {
         bean.setJpaProperties(properties);
 
         bean.afterPropertiesSet();
-        bean.setLoadTimeWeaver(new ReflectiveLoadTimeWeaver());
+//        bean.setLoadTimeWeaver(new ReflectiveLoadTimeWeaver());
 
         return bean;
     }
