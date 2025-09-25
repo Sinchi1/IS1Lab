@@ -34,7 +34,7 @@ public class PersistenceConfig {
     public DataSource dataSource() {
         BasicDataSource dataSource = new BasicDataSource();
         dataSource.setDriverClassName("org.postgresql.Driver");
-        dataSource.setUrl("jdbc:postgresql://localhost:5432/postgres");
+        dataSource.setUrl("jdbc:postgresql://localhost:5432/is-1");
         dataSource.setUsername("postgres");
         dataSource.setPassword("postgres");
 
@@ -46,7 +46,7 @@ public class PersistenceConfig {
         EclipseLinkJpaVendorAdapter adapter = new EclipseLinkJpaVendorAdapter();
         adapter.setDatabasePlatform("org.eclipse.persistence.platform.database.PostgreSQLPlatform");
         adapter.setShowSql(true);
-        adapter.setGenerateDdl(false);
+        adapter.setGenerateDdl(true);
 
         return adapter;
     }
