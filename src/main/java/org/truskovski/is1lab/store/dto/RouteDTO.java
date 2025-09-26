@@ -16,12 +16,14 @@ public class RouteDTO {
 
     @Data
     public class CoordinatesDTO{
+        private Long id;
         private Float x; //Максимальное значение поля: 755, Поле не может быть null
         private Double y; //Максимальное значение поля: 925, Поле не может быть null
     }
 
     @Data
     public class LocationDTO {
+        private Long id;
         private Long x; //Поле не может быть null
         private long y;
         private Long z; //Поле не может быть null

@@ -1,4 +1,4 @@
-package org.truskovski.is1lab.exceptions.exeptioncontroller;
+package org.truskovski.is1lab.exceptions.exceptioncontroller;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
