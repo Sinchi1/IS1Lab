@@ -1,11 +1,12 @@
 package org.truskovski.is1lab.services.mapper;
 
 import org.springframework.stereotype.Component;
+import org.truskovski.is1lab.services.serviceinterfaces.RouteDTOMapperInterface;
 import org.truskovski.is1lab.store.dto.RouteDTO;
 import org.truskovski.is1lab.store.entity.RouteEntity;
 
 @Component
-public class RouteDTOMapper {
+public class RouteDTOMapper implements RouteDTOMapperInterface {
 
     public RouteDTO routeEntityToRouteDTO(RouteEntity routeEntity) {
         RouteDTO routeDTO = new RouteDTO();
