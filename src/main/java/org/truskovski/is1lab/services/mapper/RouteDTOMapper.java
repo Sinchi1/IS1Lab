@@ -3,41 +3,41 @@ package org.truskovski.is1lab.services.mapper;
 import org.springframework.stereotype.Component;
 import org.truskovski.is1lab.services.serviceinterfaces.RouteDTOMapperInterface;
 import org.truskovski.is1lab.store.dto.RouteDTO;
-import org.truskovski.is1lab.store.entity.RouteEntity;
+import org.truskovski.is1lab.store.entity.Route;
 
 @Component
 public class RouteDTOMapper implements RouteDTOMapperInterface {
 
-    public RouteDTO routeEntityToRouteDTO(RouteEntity routeEntity) {
+    public RouteDTO routeEntityToRouteDTO(Route route) {
         RouteDTO routeDTO = new RouteDTO();
         RouteDTO.LocationDTO locationDTOFrom = routeDTO.new LocationDTO();
         RouteDTO.LocationDTO locationDTOTo = routeDTO.new LocationDTO();
         RouteDTO.CoordinatesDTO coordinatesDTO = routeDTO.new CoordinatesDTO();
 
-        locationDTOFrom.setId(routeEntity.getId());
-        locationDTOFrom.setName(routeEntity.getFrom().getName());
-        locationDTOFrom.setX(routeEntity.getFrom().getX());
-        locationDTOFrom.setY(routeEntity.getFrom().getY());
-        locationDTOFrom.setZ(routeEntity.getFrom().getZ());
+        locationDTOFrom.setId(route.getId());
+        locationDTOFrom.setName(route.getFrom().getName());
+        locationDTOFrom.setX(route.getFrom().getX());
+        locationDTOFrom.setY(route.getFrom().getY());
+        locationDTOFrom.setZ(route.getFrom().getZ());
 
-        locationDTOTo.setId(routeEntity.getTo().getId());
-        locationDTOTo.setName(routeEntity.getTo().getName());
-        locationDTOTo.setX(routeEntity.getTo().getX());
-        locationDTOTo.setY(routeEntity.getTo().getY());
-        locationDTOTo.setZ(routeEntity.getTo().getZ());
+        locationDTOTo.setId(route.getTo().getId());
+        locationDTOTo.setName(route.getTo().getName());
+        locationDTOTo.setX(route.getTo().getX());
+        locationDTOTo.setY(route.getTo().getY());
+        locationDTOTo.setZ(route.getTo().getZ());
 
-        coordinatesDTO.setId(routeEntity.getCoordinates().getId());
-        coordinatesDTO.setX(routeEntity.getCoordinates().getX());
-        coordinatesDTO.setY(routeEntity.getCoordinates().getY());
+        coordinatesDTO.setId(route.getCoordinates().getId());
+        coordinatesDTO.setX(route.getCoordinates().getX());
+        coordinatesDTO.setY(route.getCoordinates().getY());
 
-        routeDTO.setId(routeEntity.getId());
-        routeDTO.setName(routeEntity.getName());
+        routeDTO.setId(route.getId());
+        routeDTO.setName(route.getName());
         routeDTO.setTo(locationDTOTo);
         routeDTO.setFrom(locationDTOFrom);
         routeDTO.setCoordinates(coordinatesDTO);
-        routeDTO.setCreationDate(routeEntity.getCreationDate());
-        routeDTO.setRating(routeEntity.getRating());
-        routeDTO.setDistance(routeEntity.getDistance());
+        routeDTO.setCreationDate(route.getCreationDate());
+        routeDTO.setRating(route.getRating());
+        routeDTO.setDistance(route.getDistance());
 
         return routeDTO;
     }

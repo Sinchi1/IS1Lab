@@ -2,7 +2,7 @@ package org.truskovski.is1lab.services.validators;
 
 import org.springframework.stereotype.Component;
 import org.truskovski.is1lab.exceptions.ValidationException;
-import org.truskovski.is1lab.store.entity.RouteEntity;
+import org.truskovski.is1lab.store.entity.Route;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -16,12 +16,12 @@ public class RouteValidator {
         this.coordinatesValidator = coordinatesValidator;
     }
 
-    public void validateRoute(RouteEntity routeEntity) throws ValidationException {
+    public void validateRoute(Route route) throws ValidationException {
         List<String> errors = new ArrayList<String>();
-        if (routeEntity.getName().isBlank()) {errors.add("Route name cannot be blank or empty.");}
-        if (routeEntity.getDistance() < 1) {errors.add("Route distance must be greater than 0.");}
-        coordinatesValidator.validateCoordinates(routeEntity.getCoordinates());
-        if (routeEntity.getRating() < 0) {errors.add("Route rating must be greater than 0.");}
+        if (route.getName().isBlank()) {errors.add("Route name cannot be blank or empty.");}
+        if (route.getDistance() < 1) {errors.add("Route distance must be greater than 0.");}
+        coordinatesValidator.validateCoordinates(route.getCoordinates());
+        if (route.getRating() < 0) {errors.add("Route rating must be greater than 0.");}
 
         if (!errors.isEmpty()){
             throw new ValidationException(errors);

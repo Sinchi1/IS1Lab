@@ -1,5 +1,6 @@
 package org.truskovski.is1lab.services;
 
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.truskovski.is1lab.services.serviceinterfaces.RepositoryServiceInterface;
 import org.truskovski.is1lab.store.entity.LocationEntity;
@@ -8,20 +9,17 @@ import org.truskovski.is1lab.store.repository.LocationRepository;
 import java.util.List;
 
 @Service
+@RequiredArgsConstructor
 public class LocationService implements RepositoryServiceInterface<LocationEntity, Long> {
 
     private final LocationRepository locationRepository;
-
-    public LocationService(LocationRepository locationRepository) {
-        this.locationRepository = locationRepository;
-    }
 
     public void save(LocationEntity entity) {
         locationRepository.save(entity);
     }
 
     public LocationEntity findById(Long id){
-        return locationRepository.findById(id).orElse(null);
+        return locationRepository.findById(id).orElseThrow();
     }
 
     public List<LocationEntity> findAll() {

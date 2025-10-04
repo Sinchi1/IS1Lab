@@ -1,10 +1,12 @@
 package org.truskovski.is1lab.exceptions.exceptioncontroller;
 
+import jakarta.persistence.EntityNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.truskovski.is1lab.exceptions.ValidationException;
+import org.truskovski.is1lab.store.dto.ApiError;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -13,10 +15,9 @@ import java.util.Map;
 public class CustomExceptionHandler {
 
     @ExceptionHandler(ValidationException.class)
-    public ResponseEntity<Map<String,Object>> handleValidationException(ValidationException validationException){
-        Map<String,Object> map = new HashMap<>();
-        map.put("Status", HttpStatus.BAD_REQUEST.value());
-        map.put("Message", validationException.getMessage());
-        return new ResponseEntity<>(map,HttpStatus.BAD_REQUEST);
+    public ResponseEntity<ApiError> handleValidationException(ValidationException validationException) {
+        return ResponseEntity.badRequest().body(
+                new ApiError(
+                        HttpStatus.BAD_REQUEST.value(), validationException.getMessage()));
     }
 }
