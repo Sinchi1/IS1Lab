@@ -5,5 +5,5 @@ import org.springframework.stereotype.Repository;
 import org.truskovski.is1lab.store.entity.CoordinatesEntity;
 
 @Repository
-public interface CoordinatesRepository extends CrudRepository<CoordinatesEntity,Long> {
+public interface CoordinatesRepository extends CrudRepository<CoordinatesEntity,Long>  {
 }

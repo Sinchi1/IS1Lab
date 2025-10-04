@@ -1,6 +1,7 @@
 package org.truskovski.is1lab.controllers;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.truskovski.is1lab.exceptions.ValidationException;
@@ -31,8 +32,10 @@ public class RouteController {
     }
 
     @GetMapping
-    public ResponseEntity<?> getAllRoutes(){
-        return ResponseEntity.ok(routeService.findAll());
+    public ResponseEntity<?> getAllRoutes(
+            @RequestParam("offset") Integer offset,
+            @RequestParam("limit") Integer limit){
+        return ResponseEntity.ok(routeService.findAll(PageRequest.of(offset,limit)));
     }
 
     @PostMapping

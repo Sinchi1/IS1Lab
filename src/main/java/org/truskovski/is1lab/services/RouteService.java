@@ -3,6 +3,7 @@ package org.truskovski.is1lab.services;
 import com.sun.istack.NotNull;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.truskovski.is1lab.services.serviceinterfaces.RepositoryServiceInterface;
@@ -36,7 +37,11 @@ public class RouteService implements RepositoryServiceInterface<Route, Long> {
     }
 
     public List<Route> findAll() {
-        return (List<Route>) routeRepository.findAll();
+        return routeRepository.findAll();
+    }
+
+    public List<Route> findAll(Pageable pageable) {
+        return routeRepository.findAll(pageable).getContent();
     }
 
     /*
