@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.*;
 import org.truskovski.is1lab.exceptions.ValidationException;
 import org.truskovski.is1lab.services.RouteService;
 import org.truskovski.is1lab.services.mapper.RouteDTOMapper;
-import org.truskovski.is1lab.services.validators.RouteValidator;
+import org.truskovski.is1lab.services.validators.impl.RouteValidator;
 import org.truskovski.is1lab.store.entity.Route;
 
 import java.time.ZonedDateTime;
@@ -41,14 +41,14 @@ public class RouteController {
     @PostMapping
     public ResponseEntity<Long> addRoute(@RequestBody Route route) throws ValidationException {
         route.setCreationDate(ZonedDateTime.now());
-        routeValidator.validateRoute(route);
+        routeValidator.validate(route);
         routeService.save(route);
         return ResponseEntity.ok(route.getId());
     }
 
     @PutMapping
     public ResponseEntity<?> updateRoute(@RequestBody Route route) throws ValidationException {
-        routeValidator.validateRoute(route);
+        routeValidator.validate(route);
         routeService.updateById(route.getId(), route);
         return ResponseEntity.ok("updated");
     }
