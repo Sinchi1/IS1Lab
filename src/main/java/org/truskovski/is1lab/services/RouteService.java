@@ -105,6 +105,7 @@ public class RouteService implements RepositoryServiceInterface<Route, Long> {
         if (newEntity.getCreationDate() != null) {
             oldEntity.setCreationDate(newEntity.getCreationDate());
         }
+        // .
 
         return oldEntity;
     }
