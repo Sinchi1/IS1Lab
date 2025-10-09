@@ -45,11 +45,12 @@ public class RouteController {
         routeService.save(route);
         return ResponseEntity.ok(route.getId());
     }
-
-    @PutMapping
-    public ResponseEntity<?> updateRoute(@RequestBody Route route) throws ValidationException {
-        routeValidator.validate(route);
-        routeService.updateById(route.getId(), route);
+// Route - новый
+// id - старый
+    @PutMapping("/{id}")
+    public ResponseEntity<?> updateRoute(@RequestBody Route route, @PathVariable Long id) throws ValidationException {
+//        routeValidator.validate(route);
+        routeService.updateById(id, route);
         return ResponseEntity.ok("updated");
     }
 

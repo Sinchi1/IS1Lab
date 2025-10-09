@@ -12,6 +12,7 @@ import org.truskovski.is1lab.store.entity.LocationEntity;
 import org.truskovski.is1lab.store.entity.Route;
 import org.truskovski.is1lab.store.repository.RouteRepository;
 
+import java.time.ZonedDateTime;
 import java.util.List;
 
 @Service
@@ -50,7 +51,8 @@ public class RouteService implements RepositoryServiceInterface<Route, Long> {
     @Transactional
     public void updateById(Long id, Route newEntity) {
         Route oldEntity = routeRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("Route " + id));
-        routeRepository.save(changeFieldOfRoute(newEntity, oldEntity));
+
+        routeRepository.save(changeFieldOfRoute(oldEntity, newEntity));
     }
 
     /*
@@ -71,26 +73,45 @@ public class RouteService implements RepositoryServiceInterface<Route, Long> {
     }
 
     private Route changeFieldOfRoute(@NotNull Route oldEntity, @NotNull Route newEntity) {
-        oldEntity.getFrom().setName(newEntity.getFrom().getName());
-        oldEntity.getFrom().setX(newEntity.getFrom().getX());
-        oldEntity.getFrom().setY(newEntity.getFrom().getY());
-        oldEntity.getFrom().setZ(newEntity.getFrom().getZ());
+        // --- FROM ---
+        if (oldEntity.getFrom() == null && newEntity.getFrom() != null) {
+            oldEntity.setFrom(newEntity.getFrom());
+        } else if (oldEntity.getFrom() != null && newEntity.getFrom() != null) {
+            oldEntity.getFrom().setName(newEntity.getFrom().getName());
+            oldEntity.getFrom().setX(newEntity.getFrom().getX());
+            oldEntity.getFrom().setY(newEntity.getFrom().getY());
+            oldEntity.getFrom().setZ(newEntity.getFrom().getZ());
+        }
 
-        oldEntity.getTo().setName(newEntity.getTo().getName());
-        oldEntity.getTo().setX(newEntity.getTo().getX());
-        oldEntity.getTo().setY(newEntity.getTo().getY());
-        oldEntity.getTo().setZ(newEntity.getTo().getZ());
+        // --- TO ---
+        if (oldEntity.getTo() == null && newEntity.getTo() != null) {
+            oldEntity.setTo(newEntity.getTo());
+        } else if (oldEntity.getTo() != null && newEntity.getTo() != null) {
+            oldEntity.getTo().setName(newEntity.getTo().getName());
+            oldEntity.getTo().setX(newEntity.getTo().getX());
+            oldEntity.getTo().setY(newEntity.getTo().getY());
+            oldEntity.getTo().setZ(newEntity.getTo().getZ());
+        }
 
-        oldEntity.getCoordinates().setId(newEntity.getCoordinates().getId());
-        oldEntity.getCoordinates().setX(newEntity.getCoordinates().getX());
-        oldEntity.getCoordinates().setY(newEntity.getCoordinates().getY());
+        // --- COORDINATES ---
+        if (oldEntity.getCoordinates() == null && newEntity.getCoordinates() != null) {
+            oldEntity.setCoordinates(newEntity.getCoordinates());
+        } else if (oldEntity.getCoordinates() != null && newEntity.getCoordinates() != null) {
+            oldEntity.getCoordinates().setX(newEntity.getCoordinates().getX());
+            oldEntity.getCoordinates().setY(newEntity.getCoordinates().getY());
+        }
 
+        // --- Основные поля ---
         oldEntity.setName(newEntity.getName());
-        oldEntity.setCreationDate(newEntity.getCreationDate());
         oldEntity.setRating(newEntity.getRating());
         oldEntity.setDistance(newEntity.getDistance());
 
+        if (newEntity.getCreationDate() != null) {
+            oldEntity.setCreationDate(newEntity.getCreationDate());
+        }
+
         return oldEntity;
+        // creationDate не трогаем
     }
 
 }

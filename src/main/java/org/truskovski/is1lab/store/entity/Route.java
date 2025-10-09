@@ -25,7 +25,7 @@ public class Route {
     @JoinColumn(name = "Coordinates_id", nullable = false)
     private CoordinatesEntity coordinates; //Поле не может быть null
 
-    @Column(name = "creationDate", nullable = false)
+    @Column(name = "creationDate", nullable = false, updatable = false)
     private java.time.ZonedDateTime creationDate; //Поле не может быть null, Значение этого поля должно генерироваться автоматически
 
     @ManyToOne(cascade = CascadeType.ALL)
