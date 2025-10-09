@@ -73,7 +73,6 @@ public class RouteService implements RepositoryServiceInterface<Route, Long> {
     }
 
     private Route changeFieldOfRoute(@NotNull Route oldEntity, @NotNull Route newEntity) {
-        // --- FROM ---
         if (oldEntity.getFrom() == null && newEntity.getFrom() != null) {
             oldEntity.setFrom(newEntity.getFrom());
         } else if (oldEntity.getFrom() != null && newEntity.getFrom() != null) {
@@ -83,7 +82,6 @@ public class RouteService implements RepositoryServiceInterface<Route, Long> {
             oldEntity.getFrom().setZ(newEntity.getFrom().getZ());
         }
 
-        // --- TO ---
         if (oldEntity.getTo() == null && newEntity.getTo() != null) {
             oldEntity.setTo(newEntity.getTo());
         } else if (oldEntity.getTo() != null && newEntity.getTo() != null) {
@@ -93,7 +91,6 @@ public class RouteService implements RepositoryServiceInterface<Route, Long> {
             oldEntity.getTo().setZ(newEntity.getTo().getZ());
         }
 
-        // --- COORDINATES ---
         if (oldEntity.getCoordinates() == null && newEntity.getCoordinates() != null) {
             oldEntity.setCoordinates(newEntity.getCoordinates());
         } else if (oldEntity.getCoordinates() != null && newEntity.getCoordinates() != null) {
@@ -101,7 +98,6 @@ public class RouteService implements RepositoryServiceInterface<Route, Long> {
             oldEntity.getCoordinates().setY(newEntity.getCoordinates().getY());
         }
 
-        // --- Основные поля ---
         oldEntity.setName(newEntity.getName());
         oldEntity.setRating(newEntity.getRating());
         oldEntity.setDistance(newEntity.getDistance());
@@ -111,7 +107,6 @@ public class RouteService implements RepositoryServiceInterface<Route, Long> {
         }
 
         return oldEntity;
-        // creationDate не трогаем
     }
 
 }
