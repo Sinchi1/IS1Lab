@@ -2,12 +2,14 @@ package org.truskovski.is1lab.controllers;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.truskovski.is1lab.exceptions.ValidationException;
 import org.truskovski.is1lab.services.RouteService;
 import org.truskovski.is1lab.services.mapper.RouteDTOMapper;
 import org.truskovski.is1lab.services.validators.impl.RouteValidator;
+import org.truskovski.is1lab.store.dto.RouteDTO;
 import org.truskovski.is1lab.store.entity.Route;
 
 import java.time.ZonedDateTime;
@@ -39,26 +41,17 @@ public class RouteController {
     }
 
     @PostMapping
-    public ResponseEntity<Long> addRoute(@RequestBody Route route) throws ValidationException {
-        route.setCreationDate(ZonedDateTime.now());
-        routeValidator.validate(route);
-        routeService.save(route);
-        return ResponseEntity.ok(route.getId());
+    public ResponseEntity<Long> addRoute(@RequestBody RouteDTO route) throws ValidationException {
+        Long id = routeService.createFromDto(route);
+        return ResponseEntity.status(HttpStatus.CREATED).body(id);
     }
+
 // Route - новый
 // id - старый
     @PutMapping("/{id}")
     public ResponseEntity<?> updateRoute(@RequestBody Route route, @PathVariable Long id) throws ValidationException {
-//        routeValidator.validate(route);
         routeService.updateById(id, route);
         return ResponseEntity.ok("updated");
-    }
-
-    @PostMapping("/insertInPrevious")
-    public ResponseEntity<?>  insertInPrevious(@RequestBody Route route, Long id) throws ValidationException {
-//        routeValidator.validateRoute(routeEntity);
-        routeService.insertInPrevios(id, route);
-        return ResponseEntity.ok("body inserted into "+ "id");
     }
 
     @DeleteMapping

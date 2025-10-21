@@ -10,9 +10,9 @@ public class RouteDTOMapper implements RouteDTOMapperInterface {
 
     public RouteDTO routeEntityToRouteDTO(Route route) {
         RouteDTO routeDTO = new RouteDTO();
-        RouteDTO.LocationDTO locationDTOFrom = routeDTO.new LocationDTO();
-        RouteDTO.LocationDTO locationDTOTo = routeDTO.new LocationDTO();
-        RouteDTO.CoordinatesDTO coordinatesDTO = routeDTO.new CoordinatesDTO();
+        RouteDTO.LocationDTO locationDTOFrom = new RouteDTO.LocationDTO();
+        RouteDTO.LocationDTO locationDTOTo = new RouteDTO.LocationDTO();
+        RouteDTO.CoordinatesDTO coordinatesDTO = new RouteDTO.CoordinatesDTO();
 
         locationDTOFrom.setId(route.getId());
         locationDTOFrom.setName(route.getFrom().getName());

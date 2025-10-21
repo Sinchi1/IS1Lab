@@ -4,14 +4,20 @@ import com.sun.istack.NotNull;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 import org.truskovski.is1lab.services.serviceinterfaces.RepositoryServiceInterface;
+import org.truskovski.is1lab.store.dto.RouteDTO;
 import org.truskovski.is1lab.store.entity.CoordinatesEntity;
 import org.truskovski.is1lab.store.entity.LocationEntity;
 import org.truskovski.is1lab.store.entity.Route;
+import org.truskovski.is1lab.store.repository.CoordinatesRepository;
+import org.truskovski.is1lab.store.repository.LocationRepository;
 import org.truskovski.is1lab.store.repository.RouteRepository;
 
+import java.time.ZonedDateTime;
 import java.util.List;
 
 @Service
@@ -19,6 +25,10 @@ import java.util.List;
 public class RouteService implements RepositoryServiceInterface<Route, Long> {
 
     private final RouteRepository routeRepository;
+
+    private final CoordinatesRepository coordinatesRepository;
+
+    private final LocationRepository locationRepository;
 
     public void deleteById(Long id){
         routeRepository.deleteById(id);
@@ -107,6 +117,89 @@ public class RouteService implements RepositoryServiceInterface<Route, Long> {
 
 
         return oldEntity;
+    }
+
+    @Transactional
+    public Long createFromDto(RouteDTO dto) {
+        // базовые проверки DTO (to обязателен и т.п.)
+        if (dto.getTo() == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "'to' is required");
+        }
+
+        Route route = new Route();
+        route.setName(dto.getName());
+        route.setCreationDate(ZonedDateTime.now());
+        route.setDistance(dto.getDistance()); // dto.distance — примитив double
+        route.setRating(dto.getRating());     // dto.rating — примитив float
+
+        // coordinates: либо ссылка по id, либо создание нового
+        if (dto.getCoordinates() != null) {
+            RouteDTO.CoordinatesDTO c = dto.getCoordinates();
+            if (c.getId() != null) {
+                CoordinatesEntity existing = coordinatesRepository.findById(c.getId())
+                        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Coordinates not found: " + c.getId()));
+                route.setCoordinates(existing);
+            } else {
+                // создаём новый Coordinate (проверяем необходимые поля)
+                if (c.getX() == null || c.getY() == null) {
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Coordinates.x and Coordinates.y are required when creating new coordinates");
+                }
+                CoordinatesEntity newC = new CoordinatesEntity();
+                newC.setX(c.getX());
+                newC.setY(c.getY());
+                coordinatesRepository.save(newC);
+                route.setCoordinates(newC);
+            }
+        } else {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "coordinates is required");
+        }
+
+        if (dto.getFrom() != null) {
+            RouteDTO.LocationDTO f = dto.getFrom();
+            if (f.getId() != null) {
+                LocationEntity existingFrom = locationRepository.findById(f.getId())
+                        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "From location not found: " + f.getId()));
+                route.setFrom(existingFrom);
+            } else {
+                // создать новый from
+                if (f.getX() == null || f.getZ() == null || f.getName() == null) {
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Fields x,z,name are required for new 'from' location");
+                }
+                LocationEntity newFrom = new LocationEntity();
+                newFrom.setX(f.getX());
+                newFrom.setY(f.getY()); // dto.y is primitive long in your DTO — careful (see примечание ниже)
+                newFrom.setZ(f.getZ());
+                newFrom.setName(f.getName());
+                locationRepository.save(newFrom);
+                route.setFrom(newFrom);
+            }
+        } else {
+            route.setFrom(null);
+        }
+
+        // to: required (аналогично from)
+        RouteDTO.LocationDTO t = dto.getTo();
+        if (t.getId() != null) {
+            LocationEntity existingTo = locationRepository.findById(t.getId())
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "To location not found: " + t.getId()));
+            route.setTo(existingTo);
+        } else {
+            // проверяем обязательные поля для создания новой локации
+            if (t.getX() == null || t.getZ() == null || t.getName() == null) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Fields x,z,name are required for new 'to' location");
+            }
+            LocationEntity newTo = new LocationEntity();
+            newTo.setX(t.getX());
+            newTo.setY(t.getY());
+            newTo.setZ(t.getZ());
+            newTo.setName(t.getName());
+            locationRepository.save(newTo);
+            route.setTo(newTo);
+        }
+
+        routeRepository.save(route);
+
+        return route.getId();
     }
 
 }
