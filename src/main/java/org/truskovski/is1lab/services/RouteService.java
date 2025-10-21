@@ -12,7 +12,6 @@ import org.truskovski.is1lab.store.entity.LocationEntity;
 import org.truskovski.is1lab.store.entity.Route;
 import org.truskovski.is1lab.store.repository.RouteRepository;
 
-import java.time.ZonedDateTime;
 import java.util.List;
 
 @Service
@@ -105,7 +104,7 @@ public class RouteService implements RepositoryServiceInterface<Route, Long> {
         if (newEntity.getCreationDate() != null) {
             oldEntity.setCreationDate(newEntity.getCreationDate());
         }
-        // .
+
 
         return oldEntity;
     }
