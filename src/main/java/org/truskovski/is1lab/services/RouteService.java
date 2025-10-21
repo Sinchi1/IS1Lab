@@ -1,7 +1,6 @@
 package org.truskovski.is1lab.services;
 
 import com.sun.istack.NotNull;
-import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -58,28 +57,107 @@ public class RouteService implements RepositoryServiceInterface<Route, Long> {
     * Это ужасно, но оказалось необходимо...
     */
     @Transactional
-    public void updateById(Long id, Route newEntity) {
-        Route oldEntity = routeRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("Route " + id));
+    public void updateById(Long id, RouteDTO dto) {
+        Route old = routeRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Route not found: " + id));
+        applyDtoToRouteForUpdate(old, dto);
 
-        routeRepository.save(changeFieldOfRoute(oldEntity, newEntity));
+        routeRepository.save(old);
+    }
+
+    private void applyDtoToRouteForUpdate(Route route, RouteDTO dto) {
+        if (dto.getName() != null) {
+            route.setName(dto.getName());
+        }
+        route.setDistance(dto.getDistance());
+        route.setRating(dto.getRating());
+
+        if (dto.getCreationDate() != null) {
+            route.setCreationDate(dto.getCreationDate());
+        }
+
+        RouteDTO.CoordinatesDTO coordsDto = dto.getCoordinates();
+        if (coordsDto != null) {
+            if (coordsDto.getId() != null) {
+                CoordinatesEntity coordinates = coordinatesRepository.findById(coordsDto.getId())
+                        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Coordinates not found: " + coordsDto.getId()));
+                route.setCoordinates(coordinates);
+            } else {
+                if (route.getCoordinates() == null) {
+                    if (coordsDto.getX() == null || coordsDto.getY() == null) {
+                        throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "coordinates are required to create coordinates");
+                    }
+                    CoordinatesEntity newCoordinates = new CoordinatesEntity();
+                    newCoordinates.setX(coordsDto.getX());
+                    newCoordinates.setY(coordsDto.getY());
+                    coordinatesRepository.save(newCoordinates);
+                    route.setCoordinates(newCoordinates);
+                } else {
+                    if (coordsDto.getX() != null) route.getCoordinates().setX(coordsDto.getX());
+                    if (coordsDto.getY() != null) route.getCoordinates().setY(coordsDto.getY());
+                }
+            }
+        }
+
+        RouteDTO.LocationDTO fromDto = dto.getFrom();
+        if (fromDto != null) {
+            if (fromDto.getId() != null) {
+                LocationEntity loc = locationRepository.findById(fromDto.getId())
+                        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "From location not found: " + fromDto.getId()));
+                route.setFrom(loc);
+            } else {
+                if (route.getFrom() == null) {
+                    if (fromDto.getX() == null || fromDto.getZ() == null || fromDto.getName() == null) {
+                        throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Fields are required to create 'from' location");
+                    }
+                    LocationEntity From = new LocationEntity();
+                    From.setX(fromDto.getX());
+                    From.setY(fromDto.getY());
+                    From.setZ(fromDto.getZ());
+                    From.setName(fromDto.getName());
+                    locationRepository.save(From);
+                    route.setFrom(From);
+                } else {
+                    if (fromDto.getName() != null) route.getFrom().setName(fromDto.getName());
+                    if (fromDto.getX() != null) route.getFrom().setX(fromDto.getX());
+                    route.getFrom().setY(fromDto.getY());
+                    if (fromDto.getZ() != null) route.getFrom().setZ(fromDto.getZ());
+                }
+            }
+        }
+
+        RouteDTO.LocationDTO toDto = dto.getTo();
+        if (toDto != null) {
+            if (toDto.getId() != null) {
+                LocationEntity loc = locationRepository.findById(toDto.getId())
+                        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "To location not found: " + toDto.getId()));
+                route.setTo(loc);
+            } else {
+                if (route.getTo() == null) {
+                    if (toDto.getX() == null || toDto.getZ() == null || toDto.getName() == null) {
+                        throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Fields are required to create 'to' location");
+                    }
+                    LocationEntity To = new LocationEntity();
+                    To.setX(toDto.getX());
+                    To.setY(toDto.getY());
+                    To.setZ(toDto.getZ());
+                    To.setName(toDto.getName());
+                    locationRepository.save(To);
+                    route.setTo(To);
+                } else {
+                    if (toDto.getName() != null) route.getTo().setName(toDto.getName());
+                    if (toDto.getX() != null) route.getTo().setX(toDto.getX());
+                    route.getTo().setY(toDto.getY());
+                    if (toDto.getZ() != null) route.getTo().setZ(toDto.getZ());
+                }
+            }
+        }
     }
 
     /*
     * Везде будет такая логика, что мы из существующего id стягиваем
     * его поля и интегрируем их в новую сущность.
     */
-    @Transactional
-    public void insertInPrevios(Long id, Route entity) {
-        LocationEntity to = findById(id).getTo();
-        LocationEntity from = findById(id).getFrom();
-        // Вот здесь не очень уверен, потому что большая часть полей будет null
-        // Может нужен DTO
-        CoordinatesEntity coordinatesEntity = findById(id).getCoordinates();
-        entity.setFrom(from);
-        entity.setTo(to);
-        entity.setCoordinates(coordinatesEntity);
-        routeRepository.save(entity);
-    }
 
     private Route changeFieldOfRoute(@NotNull Route oldEntity, @NotNull Route newEntity) {
         if (oldEntity.getFrom() == null && newEntity.getFrom() != null) {
@@ -121,7 +199,6 @@ public class RouteService implements RepositoryServiceInterface<Route, Long> {
 
     @Transactional
     public Long createFromDto(RouteDTO dto) {
-        // базовые проверки DTO (to обязателен и т.п.)
         if (dto.getTo() == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "'to' is required");
         }
@@ -129,10 +206,9 @@ public class RouteService implements RepositoryServiceInterface<Route, Long> {
         Route route = new Route();
         route.setName(dto.getName());
         route.setCreationDate(ZonedDateTime.now());
-        route.setDistance(dto.getDistance()); // dto.distance — примитив double
-        route.setRating(dto.getRating());     // dto.rating — примитив float
+        route.setDistance(dto.getDistance());
+        route.setRating(dto.getRating());
 
-        // coordinates: либо ссылка по id, либо создание нового
         if (dto.getCoordinates() != null) {
             RouteDTO.CoordinatesDTO c = dto.getCoordinates();
             if (c.getId() != null) {
@@ -140,9 +216,8 @@ public class RouteService implements RepositoryServiceInterface<Route, Long> {
                         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Coordinates not found: " + c.getId()));
                 route.setCoordinates(existing);
             } else {
-                // создаём новый Coordinate (проверяем необходимые поля)
                 if (c.getX() == null || c.getY() == null) {
-                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Coordinates.x and Coordinates.y are required when creating new coordinates");
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Coordinates are required");
                 }
                 CoordinatesEntity newC = new CoordinatesEntity();
                 newC.setX(c.getX());
@@ -163,11 +238,11 @@ public class RouteService implements RepositoryServiceInterface<Route, Long> {
             } else {
                 // создать новый from
                 if (f.getX() == null || f.getZ() == null || f.getName() == null) {
-                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Fields x,z,name are required for new 'from' location");
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Fields are required for new 'from' location");
                 }
                 LocationEntity newFrom = new LocationEntity();
                 newFrom.setX(f.getX());
-                newFrom.setY(f.getY()); // dto.y is primitive long in your DTO — careful (see примечание ниже)
+                newFrom.setY(f.getY());
                 newFrom.setZ(f.getZ());
                 newFrom.setName(f.getName());
                 locationRepository.save(newFrom);
@@ -177,7 +252,6 @@ public class RouteService implements RepositoryServiceInterface<Route, Long> {
             route.setFrom(null);
         }
 
-        // to: required (аналогично from)
         RouteDTO.LocationDTO t = dto.getTo();
         if (t.getId() != null) {
             LocationEntity existingTo = locationRepository.findById(t.getId())
@@ -186,7 +260,7 @@ public class RouteService implements RepositoryServiceInterface<Route, Long> {
         } else {
             // проверяем обязательные поля для создания новой локации
             if (t.getX() == null || t.getZ() == null || t.getName() == null) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Fields x,z,name are required for new 'to' location");
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Fields are required for new 'to' location");
             }
             LocationEntity newTo = new LocationEntity();
             newTo.setX(t.getX());

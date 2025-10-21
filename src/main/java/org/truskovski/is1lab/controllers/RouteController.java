@@ -49,7 +49,7 @@ public class RouteController {
 // Route - новый
 // id - старый
     @PutMapping("/{id}")
-    public ResponseEntity<?> updateRoute(@RequestBody Route route, @PathVariable Long id) throws ValidationException {
+    public ResponseEntity<?> updateRoute(@RequestBody RouteDTO route, @PathVariable Long id) throws ValidationException {
         routeService.updateById(id, route);
         return ResponseEntity.ok("updated");
     }
