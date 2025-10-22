@@ -1,4 +1,4 @@
-package org.truskovski.is1lab.services.serviceinterfaces;
+package org.truskovski.is1lab.services;
 
 import java.util.List;
 

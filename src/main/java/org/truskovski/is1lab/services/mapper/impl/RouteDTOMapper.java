@@ -1,7 +1,7 @@
-package org.truskovski.is1lab.services.mapper;
+package org.truskovski.is1lab.services.mapper.impl;
 
 import org.springframework.stereotype.Component;
-import org.truskovski.is1lab.services.serviceinterfaces.RouteDTOMapperInterface;
+import org.truskovski.is1lab.services.mapper.RouteDTOMapperInterface;
 import org.truskovski.is1lab.store.dto.RouteDTO;
 import org.truskovski.is1lab.store.entity.Route;
 

@@ -1,4 +1,4 @@
-package org.truskovski.is1lab.services;
+package org.truskovski.is1lab.services.impl;
 
 import com.sun.istack.NotNull;
 import lombok.RequiredArgsConstructor;
@@ -7,9 +7,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
-import org.truskovski.is1lab.exceptions.ValidationException;
-import org.truskovski.is1lab.services.serviceinterfaces.RepositoryServiceInterface;
-import org.truskovski.is1lab.services.validators.impl.RouteValidator;
+import org.truskovski.is1lab.services.RepositoryServiceInterface;
 import org.truskovski.is1lab.store.dto.RouteDTO;
 import org.truskovski.is1lab.store.entity.CoordinatesEntity;
 import org.truskovski.is1lab.store.entity.LocationEntity;

@@ -6,13 +6,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.truskovski.is1lab.exceptions.ValidationException;
-import org.truskovski.is1lab.services.RouteService;
-import org.truskovski.is1lab.services.mapper.RouteDTOMapper;
-import org.truskovski.is1lab.services.validators.impl.RouteValidator;
+import org.truskovski.is1lab.services.impl.RouteService;
+import org.truskovski.is1lab.services.mapper.impl.RouteDTOMapper;
 import org.truskovski.is1lab.store.dto.RouteDTO;
-import org.truskovski.is1lab.store.entity.Route;
-
-import java.time.ZonedDateTime;
 
 @RestController
 @RequestMapping("api/routes")

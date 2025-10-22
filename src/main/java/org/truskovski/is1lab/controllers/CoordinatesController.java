@@ -5,7 +5,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.truskovski.is1lab.services.CoordinatesService;
+import org.truskovski.is1lab.services.impl.CoordinatesService;
 import org.truskovski.is1lab.store.entity.CoordinatesEntity;
 
 import java.util.List;

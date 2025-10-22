@@ -1,8 +1,8 @@
-package org.truskovski.is1lab.services;
+package org.truskovski.is1lab.services.impl;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import org.truskovski.is1lab.services.serviceinterfaces.RepositoryServiceInterface;
+import org.truskovski.is1lab.services.RepositoryServiceInterface;
 import org.truskovski.is1lab.store.entity.CoordinatesEntity;
 import org.truskovski.is1lab.store.repository.CoordinatesRepository;
 
