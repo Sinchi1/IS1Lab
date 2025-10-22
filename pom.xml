@@ -12,6 +12,7 @@
     <artifactId>IS1Lab</artifactId>
     <version>0.0.1-SNAPSHOT</version>
     <name>IS1Lab</name>
+    <packaging>war</packaging>
     <description>IS1Lab</description>
     <url/>
     <licenses>

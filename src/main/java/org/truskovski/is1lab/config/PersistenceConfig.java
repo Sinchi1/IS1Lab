@@ -1,9 +1,9 @@
 package org.truskovski.is1lab.config;
 
 import jakarta.persistence.EntityManagerFactory;
+import lombok.AllArgsConstructor;
 import org.apache.commons.dbcp.BasicDataSource;
 import org.eclipse.persistence.config.PersistenceUnitProperties;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.PropertySource;
@@ -24,19 +24,18 @@ import java.util.Properties;
         "org.truskovski.is1lab.store.*"
 })
 @EnableTransactionManagement
+@AllArgsConstructor
 public class PersistenceConfig {
 
-    @Autowired
     private Environment env;
 
     @Bean
     public DataSource dataSource() {
         BasicDataSource dataSource = new BasicDataSource();
         dataSource.setDriverClassName("org.postgresql.Driver");
-        dataSource.setUrl("jdbc:postgresql://localhost:5432/is-1");
-        dataSource.setUsername("postgres");
-        dataSource.setPassword("postgres");
-
+        dataSource.setUrl(env.getProperty("jdbc.url"));
+        dataSource.setUsername(env.getProperty("jdbc.username"));
+        dataSource.setPassword(env.getProperty("jdbc.password"));
         return dataSource;
     }
 
@@ -65,7 +64,6 @@ public class PersistenceConfig {
         bean.setJpaProperties(properties);
 
         bean.afterPropertiesSet();
-//        bean.setLoadTimeWeaver(new ReflectiveLoadTimeWeaver());
 
         return bean;
     }

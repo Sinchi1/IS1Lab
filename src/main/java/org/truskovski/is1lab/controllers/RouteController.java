@@ -21,8 +21,6 @@ public class RouteController {
 
     private final RouteService routeService;
 
-    private final RouteValidator routeValidator;
-
     private final RouteDTOMapper routeDTOMapper;
 
 
