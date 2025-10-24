@@ -7,9 +7,11 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.truskovski.is1lab.services.impl.RouteService;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.truskovski.is1lab.services.impl.SpecialOperationsService;
 import org.truskovski.is1lab.store.dto.RouteDTO;
+
+import java.util.List;
 
 @Controller
 @RequestMapping("api/special")
@@ -21,10 +23,10 @@ public class SpecialOperationsController {
     @GetMapping("/{number}")
     public ResponseEntity<?> getRoutesByFloat(@PathVariable float number) {
         Integer count = specialOperationsService.getAmountOfRoutesByRating(number);
-        return ResponseEntity.status(HttpStatus.FOUND).body(count);
+        return ResponseEntity.status(HttpStatus.OK).body(count);
     }
 
-    @GetMapping("/greater/{number}")
+    @GetMapping("/minRating/{number}")
     public ResponseEntity<?> getRoutesByFloatGreaterThan(@PathVariable float number) {
         Integer count = specialOperationsService.getRouteWithRatingGreaterThan(number);
         return ResponseEntity.status(HttpStatus.OK).body(count);
@@ -33,6 +35,12 @@ public class SpecialOperationsController {
     @GetMapping("/max")
     public ResponseEntity<?> getMaxRoute() {
         RouteDTO routeDTO = specialOperationsService.getRouteWithMaxCoordinates();
-        return ResponseEntity.status(HttpStatus.FOUND).body(routeDTO.getName());
+        return ResponseEntity.status(HttpStatus.OK).body(routeDTO.getName());
+    }
+
+    @GetMapping("/FromTo")
+    public ResponseEntity<?> getRouteFromTo(@RequestParam String fromName,@RequestParam String toName) {
+        List<RouteDTO> routeDTOS = specialOperationsService.getRouteFromTo(fromName, toName);
+        return ResponseEntity.status(HttpStatus.OK).body(routeDTOS);
     }
 }

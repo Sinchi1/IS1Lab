@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.expression.spel.ast.OpNE;
 import org.springframework.stereotype.Service;
 import org.truskovski.is1lab.services.mapper.impl.RouteDTOMapper;
@@ -13,6 +14,7 @@ import org.truskovski.is1lab.store.repository.RouteRepository;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -35,6 +37,12 @@ public class SpecialOperationsService {
     public Integer getRouteWithRatingGreaterThan(float rating) {
         List<Route> route = routeRepository.findRouteByRatingGreaterThan(rating);
         return route.size();
+    }
+
+    public List<RouteDTO> getRouteFromTo(String fromName, String toName) {
+        Sort sort = Sort.by(Sort.Direction.DESC, "distance");
+        List<Route> routes = routeRepository.findRouteByFrom_NameAndTo_Name(fromName, toName, sort);
+        return routes.stream().map(mapper::routeEntityToRouteDTO).collect(Collectors.toList());
     }
 
 }
