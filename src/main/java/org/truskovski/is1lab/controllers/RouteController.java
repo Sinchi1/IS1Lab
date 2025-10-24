@@ -65,24 +65,4 @@ public class RouteController {
         routeService.deleteById(id);
         return  ResponseEntity.ok("Route "+id+" has been deleted");
     }
-
-    private Sort parseSort(String[] sortParams) {
-        if (sortParams == null || sortParams.length == 0) {
-            return Sort.unsorted();
-        }
-
-        List<Sort.Order> orders = new ArrayList<>();
-        for (String s : sortParams) {
-            if (s == null || s.trim().isEmpty()) continue;
-            String[] parts = s.split(",");
-            String property = parts[0].trim();
-            Sort.Direction direction = Sort.Direction.ASC;
-            if (parts.length > 1 && "desc".equalsIgnoreCase(parts[1].trim())) {
-                direction = Sort.Direction.DESC;
-            }
-            orders.add(new Sort.Order(direction, property));
-        }
-
-        return orders.isEmpty() ? Sort.unsorted() : Sort.by(orders);
-    }
 }
