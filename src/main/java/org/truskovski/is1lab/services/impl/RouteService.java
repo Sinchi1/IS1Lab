@@ -2,6 +2,7 @@ package org.truskovski.is1lab.services.impl;
 
 import com.sun.istack.NotNull;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -49,8 +50,8 @@ public class RouteService implements RepositoryServiceInterface<Route, Long> {
         return routeRepository.findAll();
     }
 
-    public List<Route> findAll(Pageable pageable) {
-        return routeRepository.findAll(pageable).getContent();
+    public Page<Route> findAll(Pageable pageable) {
+        return routeRepository.findAll(pageable);
     }
 
     /*

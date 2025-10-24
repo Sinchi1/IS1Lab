@@ -2,6 +2,7 @@ package org.truskovski.is1lab.controllers;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -9,6 +10,9 @@ import org.truskovski.is1lab.exceptions.ValidationException;
 import org.truskovski.is1lab.services.impl.RouteService;
 import org.truskovski.is1lab.services.mapper.impl.RouteDTOMapper;
 import org.truskovski.is1lab.store.dto.RouteDTO;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @RestController
 @RequestMapping("api/routes")
@@ -30,8 +34,10 @@ public class RouteController {
     @GetMapping
     public ResponseEntity<?> getAllRoutes(
             @RequestParam("offset") Integer offset,
-            @RequestParam("limit") Integer limit){
-        return ResponseEntity.ok(routeService.findAll(PageRequest.of(offset,limit)));
+            @RequestParam("limit") Integer limit,
+            @RequestParam(value = "sort", required = false, defaultValue = "ID_ASC") SortType sort
+    ){
+        return ResponseEntity.ok(routeService.findAll(PageRequest.of(offset,limit, sort.getSortValue())));
     }
 
     @PostMapping
@@ -58,5 +64,25 @@ public class RouteController {
     public ResponseEntity<?> deleteRoute(@PathVariable Long id){
         routeService.deleteById(id);
         return  ResponseEntity.ok("Route "+id+" has been deleted");
+    }
+
+    private Sort parseSort(String[] sortParams) {
+        if (sortParams == null || sortParams.length == 0) {
+            return Sort.unsorted();
+        }
+
+        List<Sort.Order> orders = new ArrayList<>();
+        for (String s : sortParams) {
+            if (s == null || s.trim().isEmpty()) continue;
+            String[] parts = s.split(",");
+            String property = parts[0].trim();
+            Sort.Direction direction = Sort.Direction.ASC;
+            if (parts.length > 1 && "desc".equalsIgnoreCase(parts[1].trim())) {
+                direction = Sort.Direction.DESC;
+            }
+            orders.add(new Sort.Order(direction, property));
+        }
+
+        return orders.isEmpty() ? Sort.unsorted() : Sort.by(orders);
     }
 }
