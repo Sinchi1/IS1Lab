@@ -1,4 +1,4 @@
-package org.truskovski.is1lab.services.mapper;
+package org.truskovski.is1lab.Event.services.mapper;
 
 import org.truskovski.is1lab.store.dto.RouteDTO;
 import org.truskovski.is1lab.store.entity.Route;

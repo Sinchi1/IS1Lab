@@ -1,12 +1,10 @@
-package org.truskovski.is1lab.services;
+package org.truskovski.is1lab.Query.Service;
 
 import java.util.List;
 
 public interface RepositoryServiceInterface<T, ID> {
-    void save(T entity);
     T findById(ID id);
     List<T> findAll();
-    void deleteById(ID id);
-    void deleteAll();
+
 
 }

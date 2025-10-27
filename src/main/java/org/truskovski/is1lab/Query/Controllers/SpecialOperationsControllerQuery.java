@@ -1,4 +1,4 @@
-package org.truskovski.is1lab.controllers;
+package org.truskovski.is1lab.Query.Controllers;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.truskovski.is1lab.services.impl.SpecialOperationsService;
+import org.truskovski.is1lab.Query.Service.impl.SpecialOperationsServiceQuery;
 import org.truskovski.is1lab.store.dto.RouteDTO;
 
 import java.util.List;
@@ -16,9 +16,9 @@ import java.util.List;
 @Controller
 @RequestMapping("api/special")
 @RequiredArgsConstructor
-public class SpecialOperationsController {
+public class SpecialOperationsControllerQuery {
 
-    private final SpecialOperationsService specialOperationsService;
+    private final SpecialOperationsServiceQuery specialOperationsService;
 
     @GetMapping("/{number}")
     public ResponseEntity<?> getRoutesByFloat(@PathVariable float number) {

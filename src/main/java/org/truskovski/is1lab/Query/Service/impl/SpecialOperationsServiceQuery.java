@@ -1,24 +1,21 @@
-package org.truskovski.is1lab.services.impl;
+package org.truskovski.is1lab.Query.Service.impl;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
-import org.springframework.expression.spel.ast.OpNE;
 import org.springframework.stereotype.Service;
-import org.truskovski.is1lab.services.mapper.impl.RouteDTOMapper;
+import org.truskovski.is1lab.Event.services.mapper.impl.RouteDTOMapper;
 import org.truskovski.is1lab.store.dto.RouteDTO;
 import org.truskovski.is1lab.store.entity.Route;
 import org.truskovski.is1lab.store.repository.RouteRepository;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
-public class SpecialOperationsService {
+public class SpecialOperationsServiceQuery {
 
     private final RouteRepository routeRepository;
 

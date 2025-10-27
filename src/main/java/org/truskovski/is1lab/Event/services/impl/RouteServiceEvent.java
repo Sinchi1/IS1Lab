@@ -1,14 +1,12 @@
-package org.truskovski.is1lab.services.impl;
+package org.truskovski.is1lab.Event.services.impl;
 
 import com.sun.istack.NotNull;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
-import org.truskovski.is1lab.services.RepositoryServiceInterface;
+import org.truskovski.is1lab.Event.services.RepositoryServiceInterfaceEvent;
 import org.truskovski.is1lab.store.dto.RouteDTO;
 import org.truskovski.is1lab.store.entity.CoordinatesEntity;
 import org.truskovski.is1lab.store.entity.LocationEntity;
@@ -18,11 +16,10 @@ import org.truskovski.is1lab.store.repository.LocationRepository;
 import org.truskovski.is1lab.store.repository.RouteRepository;
 
 import java.time.ZonedDateTime;
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
-public class RouteService implements RepositoryServiceInterface<Route, Long> {
+public class RouteServiceEvent implements RepositoryServiceInterfaceEvent<Route, Long> {
 
     private final RouteRepository routeRepository;
 
@@ -40,18 +37,6 @@ public class RouteService implements RepositoryServiceInterface<Route, Long> {
 
     public void save(Route entity){
         routeRepository.save(entity);
-    }
-
-    public Route findById(Long id) {
-        return routeRepository.findById(id).orElse(null);
-    }
-
-    public List<Route> findAll() {
-        return routeRepository.findAll();
-    }
-
-    public Page<Route> findAll(Pageable pageable) {
-        return routeRepository.findAll(pageable);
     }
 
     /*

@@ -1,44 +1,22 @@
-package org.truskovski.is1lab.controllers;
+package org.truskovski.is1lab.Event.controllers;
 
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.truskovski.is1lab.exceptions.ValidationException;
-import org.truskovski.is1lab.services.impl.RouteService;
-import org.truskovski.is1lab.services.mapper.impl.RouteDTOMapper;
+import org.truskovski.is1lab.Event.services.impl.RouteServiceEvent;
+import org.truskovski.is1lab.Event.services.mapper.impl.RouteDTOMapper;
 import org.truskovski.is1lab.store.dto.RouteDTO;
-
-import java.util.ArrayList;
-import java.util.List;
 
 @RestController
 @RequestMapping("api/routes")
 @RequiredArgsConstructor
-public class RouteController {
+public class RouteControllerEvent {
 
-    private final RouteService routeService;
+    private final RouteServiceEvent routeService;
 
     private final RouteDTOMapper routeDTOMapper;
-
-
-    @GetMapping("/{id}")
-    public ResponseEntity<?> getRoute(@PathVariable Long id){
-        return ResponseEntity.ok(
-                routeDTOMapper.routeEntityToRouteDTO(
-                        routeService.findById(id)));
-    }
-
-    @GetMapping
-    public ResponseEntity<?> getAllRoutes(
-            @RequestParam("offset") Integer offset,
-            @RequestParam("limit") Integer limit,
-            @RequestParam(value = "sort", required = false, defaultValue = "ID_ASC") SortType sort
-    ){
-        return ResponseEntity.ok(routeService.findAll(PageRequest.of(offset,limit, sort.getSortValue())));
-    }
 
     @PostMapping
     public ResponseEntity<Long> addRoute(@RequestBody RouteDTO route) throws ValidationException {

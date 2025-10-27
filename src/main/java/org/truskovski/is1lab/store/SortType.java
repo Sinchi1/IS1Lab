@@ -1,4 +1,4 @@
-package org.truskovski.is1lab.controllers;
+package org.truskovski.is1lab.store;
 
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;

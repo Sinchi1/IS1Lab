@@ -1,4 +1,4 @@
-package org.truskovski.is1lab.services.validators;
+package org.truskovski.is1lab.Event.services.validators;
 
 import org.truskovski.is1lab.exceptions.ValidationException;
 
