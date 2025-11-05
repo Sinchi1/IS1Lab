@@ -51,6 +51,10 @@ public class RouteServiceEvent implements RepositoryServiceInterfaceEvent<Route,
         routeRepository.save(old);
     }
 
+    /*
+     * Везде будет такая логика, что мы из существующего id стягиваем
+     * его поля и интегрируем их в новую сущность.
+     */
     private void applyDtoToRouteForUpdate(Route route, RouteDTO dto) {
         if (dto.getName() != null) {
             route.setName(dto.getName());
@@ -138,49 +142,6 @@ public class RouteServiceEvent implements RepositoryServiceInterfaceEvent<Route,
                 }
             }
         }
-    }
-
-    /*
-    * Везде будет такая логика, что мы из существующего id стягиваем
-    * его поля и интегрируем их в новую сущность.
-    */
-
-    private Route changeFieldOfRoute(@NotNull Route oldEntity, @NotNull Route newEntity) {
-        if (oldEntity.getFrom() == null && newEntity.getFrom() != null) {
-            oldEntity.setFrom(newEntity.getFrom());
-        } else if (oldEntity.getFrom() != null && newEntity.getFrom() != null) {
-            oldEntity.getFrom().setName(newEntity.getFrom().getName());
-            oldEntity.getFrom().setX(newEntity.getFrom().getX());
-            oldEntity.getFrom().setY(newEntity.getFrom().getY());
-            oldEntity.getFrom().setZ(newEntity.getFrom().getZ());
-        }
-
-        if (oldEntity.getTo() == null && newEntity.getTo() != null) {
-            oldEntity.setTo(newEntity.getTo());
-        } else if (oldEntity.getTo() != null && newEntity.getTo() != null) {
-            oldEntity.getTo().setName(newEntity.getTo().getName());
-            oldEntity.getTo().setX(newEntity.getTo().getX());
-            oldEntity.getTo().setY(newEntity.getTo().getY());
-            oldEntity.getTo().setZ(newEntity.getTo().getZ());
-        }
-
-        if (oldEntity.getCoordinates() == null && newEntity.getCoordinates() != null) {
-            oldEntity.setCoordinates(newEntity.getCoordinates());
-        } else if (oldEntity.getCoordinates() != null && newEntity.getCoordinates() != null) {
-            oldEntity.getCoordinates().setX(newEntity.getCoordinates().getX());
-            oldEntity.getCoordinates().setY(newEntity.getCoordinates().getY());
-        }
-
-        oldEntity.setName(newEntity.getName());
-        oldEntity.setRating(newEntity.getRating());
-        oldEntity.setDistance(newEntity.getDistance());
-
-        if (newEntity.getCreationDate() != null) {
-            oldEntity.setCreationDate(newEntity.getCreationDate());
-        }
-
-
-        return oldEntity;
     }
 
     @Transactional
