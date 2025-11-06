@@ -6,6 +6,9 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import javax.validation.constraints.Min;
+import javax.validation.constraints.Size;
+
 @Entity
 @Table
 @Getter
@@ -19,6 +22,7 @@ public class Route {
     private Long id; //Поле не может быть null, Значение поля должно быть больше 0, Значение этого поля должно быть уникальным, Значение этого поля должно генерироваться автоматически
 
     @Column(name = "name", nullable = false)
+    @Size(min = 1)
     private String name; //Поле не может быть null, Строка не может быть пустой
     
     @OneToOne(cascade = CascadeType.ALL)
@@ -37,9 +41,11 @@ public class Route {
     private Location to; //Поле не может быть null
 
     @Column(name = "distance", nullable = false)
+    @Min(value = 1)
     private double distance; //Значение поля должно быть больше 1
 
     @Column(name = "rating", nullable = false)
+    @Min(value = 0)
     private float rating; //Значение поля должно быть больше 0
 
 }
