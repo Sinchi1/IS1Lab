@@ -10,6 +10,8 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import org.truskovski.is1lab.Event.services.filecontentservice.impl.FileContentParser;
 import org.truskovski.is1lab.Event.services.impl.RouteServiceEvent;
+import org.truskovski.is1lab.Event.services.validators.impl.RouteValidator;
+import org.truskovski.is1lab.exceptions.ValidationException;
 import org.truskovski.is1lab.store.dto.ApiStatus;
 import org.truskovski.is1lab.store.entity.Route;
 
@@ -21,8 +23,9 @@ import java.util.Objects;
 @RequestMapping("api/files")
 @RequiredArgsConstructor
 public class FileControllerEvent {
-    final RouteServiceEvent routeServiceEvent;
-    final FileContentParser fileContentParser;
+    final private RouteServiceEvent routeServiceEvent;
+    final private FileContentParser fileContentParser;
+    final private RouteValidator routeValidator;
 
     @PostMapping("/multifile")
     public ResponseEntity<ApiStatus> uploadFile(@RequestParam List<MultipartFile> file) throws IOException {
@@ -49,7 +52,14 @@ public class FileControllerEvent {
                         .status(HttpStatus.BAD_REQUEST)
                         .body(new ApiStatus("Unresolved format"));
             }
-            parsed.forEach(routeServiceEvent::save);
+            parsed.forEach(route -> {
+                try {
+                    routeValidator.validate(route);
+                } catch (ValidationException e) {
+                    throw new RuntimeException(e);
+                }
+            });
+            routeServiceEvent.saveAll(parsed);
         }
         return ResponseEntity.ok().body(new ApiStatus("File(`s) uploaded"));
     }

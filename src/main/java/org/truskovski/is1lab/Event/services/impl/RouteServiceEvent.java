@@ -14,7 +14,9 @@ import org.truskovski.is1lab.store.repository.CoordinatesRepository;
 import org.truskovski.is1lab.store.repository.LocationRepository;
 import org.truskovski.is1lab.store.repository.RouteRepository;
 
+import javax.validation.Valid;
 import java.time.ZonedDateTime;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -36,6 +38,10 @@ public class RouteServiceEvent implements RepositoryServiceInterfaceEvent<Route,
 
     public void save(Route entity){
         routeRepository.save(entity);
+    }
+
+    public void saveAll(List<@Valid Route> entities){
+        routeRepository.saveAll(entities);
     }
 
     /*
