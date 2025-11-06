@@ -20,7 +20,7 @@ import java.util.Objects;
 @RestController
 @RequestMapping("api/files")
 @RequiredArgsConstructor
-public class FileApiEvent {
+public class FileControllerEvent {
     final RouteServiceEvent routeServiceEvent;
     final FileContentParser fileContentParser;
 

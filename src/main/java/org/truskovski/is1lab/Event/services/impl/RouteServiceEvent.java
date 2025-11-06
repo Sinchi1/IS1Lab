@@ -1,6 +1,5 @@
 package org.truskovski.is1lab.Event.services.impl;
 
-import com.sun.istack.NotNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -8,8 +7,8 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import org.truskovski.is1lab.Event.services.RepositoryServiceInterfaceEvent;
 import org.truskovski.is1lab.store.dto.RouteDTO;
-import org.truskovski.is1lab.store.entity.CoordinatesEntity;
-import org.truskovski.is1lab.store.entity.LocationEntity;
+import org.truskovski.is1lab.store.entity.Coordinates;
+import org.truskovski.is1lab.store.entity.Location;
 import org.truskovski.is1lab.store.entity.Route;
 import org.truskovski.is1lab.store.repository.CoordinatesRepository;
 import org.truskovski.is1lab.store.repository.LocationRepository;
@@ -69,7 +68,7 @@ public class RouteServiceEvent implements RepositoryServiceInterfaceEvent<Route,
         RouteDTO.CoordinatesDTO coordsDto = dto.getCoordinates();
         if (coordsDto != null) {
             if (coordsDto.getId() != null) {
-                CoordinatesEntity coordinates = coordinatesRepository.findById(coordsDto.getId())
+                Coordinates coordinates = coordinatesRepository.findById(coordsDto.getId())
                         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Coordinates not found: " + coordsDto.getId()));
                 route.setCoordinates(coordinates);
             } else {
@@ -77,7 +76,7 @@ public class RouteServiceEvent implements RepositoryServiceInterfaceEvent<Route,
                     if (coordsDto.getX() == null || coordsDto.getY() == null) {
                         throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "coordinates are required to create coordinates");
                     }
-                    CoordinatesEntity newCoordinates = new CoordinatesEntity();
+                    Coordinates newCoordinates = new Coordinates();
                     newCoordinates.setX(coordsDto.getX());
                     newCoordinates.setY(coordsDto.getY());
                     coordinatesRepository.save(newCoordinates);
@@ -92,7 +91,7 @@ public class RouteServiceEvent implements RepositoryServiceInterfaceEvent<Route,
         RouteDTO.LocationDTO fromDto = dto.getFrom();
         if (fromDto != null) {
             if (fromDto.getId() != null) {
-                LocationEntity loc = locationRepository.findById(fromDto.getId())
+                Location loc = locationRepository.findById(fromDto.getId())
                         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "From location not found: " + fromDto.getId()));
                 route.setFrom(loc);
             } else {
@@ -100,7 +99,7 @@ public class RouteServiceEvent implements RepositoryServiceInterfaceEvent<Route,
                     if (fromDto.getX() == null || fromDto.getZ() == null || fromDto.getName() == null) {
                         throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Fields are required to create 'from' location");
                     }
-                    LocationEntity From = new LocationEntity();
+                    Location From = new Location();
                     From.setX(fromDto.getX());
                     From.setY(fromDto.getY());
                     From.setZ(fromDto.getZ());
@@ -119,7 +118,7 @@ public class RouteServiceEvent implements RepositoryServiceInterfaceEvent<Route,
         RouteDTO.LocationDTO toDto = dto.getTo();
         if (toDto != null) {
             if (toDto.getId() != null) {
-                LocationEntity loc = locationRepository.findById(toDto.getId())
+                Location loc = locationRepository.findById(toDto.getId())
                         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "To location not found: " + toDto.getId()));
                 route.setTo(loc);
             } else {
@@ -127,7 +126,7 @@ public class RouteServiceEvent implements RepositoryServiceInterfaceEvent<Route,
                     if (toDto.getX() == null || toDto.getZ() == null || toDto.getName() == null) {
                         throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Fields are required to create 'to' location");
                     }
-                    LocationEntity To = new LocationEntity();
+                    Location To = new Location();
                     To.setX(toDto.getX());
                     To.setY(toDto.getY());
                     To.setZ(toDto.getZ());
@@ -159,14 +158,14 @@ public class RouteServiceEvent implements RepositoryServiceInterfaceEvent<Route,
         if (dto.getCoordinates() != null) {
             RouteDTO.CoordinatesDTO c = dto.getCoordinates();
             if (c.getId() != null) {
-                CoordinatesEntity existing = coordinatesRepository.findById(c.getId())
+                Coordinates existing = coordinatesRepository.findById(c.getId())
                         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Coordinates not found: " + c.getId()));
                 route.setCoordinates(existing);
             } else {
                 if (c.getX() == null || c.getY() == null) {
                     throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Coordinates are required");
                 }
-                CoordinatesEntity newC = new CoordinatesEntity();
+                Coordinates newC = new Coordinates();
                 newC.setX(c.getX());
                 newC.setY(c.getY());
                 coordinatesRepository.save(newC);
@@ -179,7 +178,7 @@ public class RouteServiceEvent implements RepositoryServiceInterfaceEvent<Route,
         if (dto.getFrom() != null) {
             RouteDTO.LocationDTO f = dto.getFrom();
             if (f.getId() != null) {
-                LocationEntity existingFrom = locationRepository.findById(f.getId())
+                Location existingFrom = locationRepository.findById(f.getId())
                         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "From location not found: " + f.getId()));
                 route.setFrom(existingFrom);
             } else {
@@ -187,7 +186,7 @@ public class RouteServiceEvent implements RepositoryServiceInterfaceEvent<Route,
                 if (f.getX() == null || f.getZ() == null || f.getName() == null) {
                     throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Fields are required for new 'from' location");
                 }
-                LocationEntity newFrom = new LocationEntity();
+                Location newFrom = new Location();
                 newFrom.setX(f.getX());
                 newFrom.setY(f.getY());
                 newFrom.setZ(f.getZ());
@@ -201,7 +200,7 @@ public class RouteServiceEvent implements RepositoryServiceInterfaceEvent<Route,
 
         RouteDTO.LocationDTO t = dto.getTo();
         if (t.getId() != null) {
-            LocationEntity existingTo = locationRepository.findById(t.getId())
+            Location existingTo = locationRepository.findById(t.getId())
                     .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "To location not found: " + t.getId()));
             route.setTo(existingTo);
         } else {
@@ -209,7 +208,7 @@ public class RouteServiceEvent implements RepositoryServiceInterfaceEvent<Route,
             if (t.getX() == null || t.getZ() == null || t.getName() == null) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Fields are required for new 'to' location");
             }
-            LocationEntity newTo = new LocationEntity();
+            Location newTo = new Location();
             newTo.setX(t.getX());
             newTo.setY(t.getY());
             newTo.setZ(t.getZ());

@@ -7,7 +7,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity
-@Table(name = "routeentity")
+@Table
 @Getter
 @Setter
 @NoArgsConstructor
@@ -22,19 +22,19 @@ public class Route {
     private String name; //Поле не может быть null, Строка не может быть пустой
     
     @OneToOne(cascade = CascadeType.ALL)
-    @JoinColumn(name = "Coordinates_id", nullable = false)
-    private CoordinatesEntity coordinates; //Поле не может быть null
+    @JoinColumn(name = "Coordinates_id")
+    private Coordinates coordinates; //Поле не может быть null
 
     @Column(name = "creationDate", nullable = false, updatable = false)
     private java.time.ZonedDateTime creationDate; //Поле не может быть null, Значение этого поля должно генерироваться автоматически
 
     @ManyToOne(cascade = CascadeType.ALL)
-    @JoinColumn(name = "Location_id_from", nullable = false)
-    private LocationEntity from; //Поле может быть null
+    @JoinColumn(name = "Location_id_from")
+    private Location from; //Поле может быть null
 
     @ManyToOne(cascade = CascadeType.ALL)
     @JoinColumn(name = "Location_id_to", nullable = false)
-    private LocationEntity to; //Поле не может быть null
+    private Location to; //Поле не может быть null
 
     @Column(name = "distance", nullable = false)
     private double distance; //Значение поля должно быть больше 1

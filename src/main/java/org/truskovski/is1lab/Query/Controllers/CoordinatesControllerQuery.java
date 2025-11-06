@@ -6,7 +6,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.truskovski.is1lab.Query.Service.impl.CoordinatesServiceQuery;
-import org.truskovski.is1lab.store.entity.CoordinatesEntity;
+import org.truskovski.is1lab.store.entity.Coordinates;
 
 import java.util.List;
 
@@ -18,7 +18,7 @@ public class CoordinatesControllerQuery {
     private final CoordinatesServiceQuery coordinatesService;
 
     @GetMapping
-    public ResponseEntity<List<CoordinatesEntity>> getAllCoordinates(){
+    public ResponseEntity<List<Coordinates>> getAllCoordinates(){
         return  ResponseEntity.ok(coordinatesService.findAll());
     }
 }

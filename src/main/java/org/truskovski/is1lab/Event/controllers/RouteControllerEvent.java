@@ -4,6 +4,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.truskovski.is1lab.Event.services.impl.CoordinatesServiceEvent;
+import org.truskovski.is1lab.Event.services.impl.LocationServiceEvent;
 import org.truskovski.is1lab.exceptions.ValidationException;
 import org.truskovski.is1lab.Event.services.impl.RouteServiceEvent;
 import org.truskovski.is1lab.Event.services.mapper.impl.RouteDTOMapper;
@@ -15,8 +17,8 @@ import org.truskovski.is1lab.store.dto.RouteDTO;
 public class RouteControllerEvent {
 
     private final RouteServiceEvent routeService;
-
-    private final RouteDTOMapper routeDTOMapper;
+    private final CoordinatesServiceEvent coordinatesServiceEvent;
+    private final LocationServiceEvent locationServiceEvent;
 
     @PostMapping
     public ResponseEntity<Long> addRoute(@RequestBody RouteDTO route) throws ValidationException {
@@ -35,6 +37,8 @@ public class RouteControllerEvent {
     @DeleteMapping
     public ResponseEntity<?> deleteAllRoutes(){
         routeService.deleteAll();
+        locationServiceEvent.deleteAll();
+        coordinatesServiceEvent.deleteAll();
         return ResponseEntity.ok("All routes have been deleted");
     }
 
