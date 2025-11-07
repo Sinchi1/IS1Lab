@@ -55,8 +55,7 @@ public class FileControllerEvent {
             parsed.forEach(route -> {
                 try {
                     routeValidator.validate(route);
-                } catch (ValidationException e) {
-                    throw new RuntimeException(e);
+                } catch (ValidationException ignored) {
                 }
             });
             routeServiceEvent.saveAll(parsed);

@@ -1,8 +1,10 @@
 package org.truskovski.is1lab.Event.services.impl;
 
+import jakarta.persistence.OptimisticLockException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import org.truskovski.is1lab.Event.services.RepositoryServiceInterfaceEvent;
@@ -47,13 +49,20 @@ public class RouteServiceEvent implements RepositoryServiceInterfaceEvent<Route,
     /*
     * Это ужасно, но оказалось необходимо...
     */
-    @Transactional
+    @Transactional(isolation = Isolation.REPEATABLE_READ)
     public void updateById(Long id, RouteDTO dto) {
         Route old = routeRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Route not found: " + id));
         applyDtoToRouteForUpdate(old, dto);
 
-        routeRepository.save(old);
+        try {
+            routeRepository.save(old);
+        } catch (Exception e ) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Route was modified by another user"
+            );
+        }
     }
 
     /*

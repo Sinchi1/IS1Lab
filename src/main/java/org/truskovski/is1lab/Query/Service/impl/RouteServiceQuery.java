@@ -4,6 +4,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Transactional;
 import org.truskovski.is1lab.store.entity.Route;
 import org.truskovski.is1lab.store.repository.RouteRepository;
 import org.truskovski.is1lab.Query.Service.RepositoryServiceInterface;
@@ -16,7 +18,7 @@ public class RouteServiceQuery implements RepositoryServiceInterface<Route, Long
 
     private final RouteRepository routeRepository;
     
-    
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public Route findById(Long id) {
         return routeRepository.findById(id).orElse(null);
     }
@@ -25,6 +27,7 @@ public class RouteServiceQuery implements RepositoryServiceInterface<Route, Long
         return routeRepository.findAll();
     }
 
+    @Transactional(readOnly = true, isolation = Isolation.READ_COMMITTED)
     public Page<Route> findAll(Pageable pageable) {
         return routeRepository.findAll(pageable);
     }
