@@ -2,6 +2,7 @@ package org.truskovski.is1lab.Event.services.impl;
 
 import jakarta.persistence.OptimisticLockException;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
@@ -20,6 +21,7 @@ import javax.validation.Valid;
 import java.time.ZonedDateTime;
 import java.util.List;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class RouteServiceEvent implements RepositoryServiceInterfaceEvent<Route, Long> {
@@ -38,8 +40,12 @@ public class RouteServiceEvent implements RepositoryServiceInterfaceEvent<Route,
         routeRepository.deleteAll();
     }
 
-    public void save(Route entity){
-        routeRepository.save(entity);
+    public Route save(Route entity){
+        return routeRepository.save(entity);
+    }
+
+    public Route saveAndFlush(Route entity){
+        return routeRepository.saveAndFlush(entity);
     }
 
     public void saveAll(List<@Valid Route> entities){
@@ -219,7 +225,6 @@ public class RouteServiceEvent implements RepositoryServiceInterfaceEvent<Route,
                     .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "To location not found: " + t.getId()));
             route.setTo(existingTo);
         } else {
-            // проверяем обязательные поля для создания новой локации
             if (t.getX() == null || t.getZ() == null || t.getName() == null) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Fields are required for new 'to' location");
             }
@@ -232,9 +237,12 @@ public class RouteServiceEvent implements RepositoryServiceInterfaceEvent<Route,
             route.setTo(newTo);
         }
 
-        routeRepository.save(route);
+        Route savedRoute = routeRepository.saveAndFlush(route);
 
-        return route.getId();
+        log.info("Вернуло объект{}", savedRoute);
+        log.info("С полем {}", savedRoute.getId());
+
+        return savedRoute.getId();
     }
 
 }

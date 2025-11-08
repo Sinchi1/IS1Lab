@@ -18,7 +18,7 @@ public class RouteServiceQuery implements RepositoryServiceInterface<Route, Long
 
     private final RouteRepository routeRepository;
     
-    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    @Transactional(readOnly = true, isolation = Isolation.READ_COMMITTED)
     public Route findById(Long id) {
         return routeRepository.findById(id).orElse(null);
     }
@@ -27,7 +27,7 @@ public class RouteServiceQuery implements RepositoryServiceInterface<Route, Long
         return routeRepository.findAll();
     }
 
-    @Transactional(readOnly = true, isolation = Isolation.READ_COMMITTED)
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public Page<Route> findAll(Pageable pageable) {
         return routeRepository.findAll(pageable);
     }

@@ -3,16 +3,16 @@ package org.truskovski.is1lab.Event.controllers;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 import org.truskovski.is1lab.Event.services.filecontentservice.impl.FileContentParser;
+import org.truskovski.is1lab.Event.services.impl.ImportStoryEvent;
 import org.truskovski.is1lab.Event.services.impl.RouteServiceEvent;
 import org.truskovski.is1lab.Event.services.validators.impl.RouteValidator;
 import org.truskovski.is1lab.exceptions.ValidationException;
 import org.truskovski.is1lab.store.dto.ApiStatus;
+import org.truskovski.is1lab.store.entity.ImportStory;
 import org.truskovski.is1lab.store.entity.Route;
 
 import java.io.IOException;
@@ -26,6 +26,7 @@ public class FileControllerEvent {
     final private RouteServiceEvent routeServiceEvent;
     final private FileContentParser fileContentParser;
     final private RouteValidator routeValidator;
+    final private ImportStoryEvent serviceEvent;
 
     @PostMapping("/multifile")
     public ResponseEntity<ApiStatus> uploadFile(@RequestParam List<MultipartFile> file) throws IOException {
@@ -55,14 +56,15 @@ public class FileControllerEvent {
             parsed.forEach(route -> {
                 try {
                     routeValidator.validate(route);
-                } catch (ValidationException ignored) {
+                } catch (ValidationException e) {
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
                 }
             });
+            serviceEvent.save(new ImportStory(multipartFile.getOriginalFilename()));
             routeServiceEvent.saveAll(parsed);
         }
         return ResponseEntity.ok().body(new ApiStatus("File(`s) uploaded"));
     }
-
 
 
 }

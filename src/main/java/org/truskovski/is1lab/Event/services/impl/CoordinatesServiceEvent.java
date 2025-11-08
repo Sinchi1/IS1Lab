@@ -12,8 +12,8 @@ public class CoordinatesServiceEvent implements RepositoryServiceInterfaceEvent<
 
     private final CoordinatesRepository repository;
 
-    public void save(Coordinates coordinates) {
-        repository.save(coordinates);
+    public Coordinates save(Coordinates coordinates) {
+        return repository.save(coordinates);
     }
 
     public void deleteAll() {

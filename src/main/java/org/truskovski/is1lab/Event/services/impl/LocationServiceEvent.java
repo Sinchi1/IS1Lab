@@ -12,8 +12,8 @@ public class LocationServiceEvent implements RepositoryServiceInterfaceEvent<Loc
 
     private final LocationRepository locationRepository;
 
-    public void save(Location entity) {
-        locationRepository.save(entity);
+    public Location save(Location entity) {
+        return locationRepository.save(entity);
     }
 
     public void deleteById(Long id) {

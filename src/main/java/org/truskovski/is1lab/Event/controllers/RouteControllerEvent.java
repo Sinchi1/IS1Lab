@@ -1,6 +1,7 @@
 package org.truskovski.is1lab.Event.controllers;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -11,6 +12,9 @@ import org.truskovski.is1lab.Event.services.impl.RouteServiceEvent;
 import org.truskovski.is1lab.Event.services.mapper.impl.RouteDTOMapper;
 import org.truskovski.is1lab.store.dto.RouteDTO;
 
+import javax.validation.Valid;
+
+@Slf4j
 @RestController
 @RequestMapping("api/routes")
 @RequiredArgsConstructor
@@ -21,16 +25,16 @@ public class RouteControllerEvent {
     private final LocationServiceEvent locationServiceEvent;
 
     @PostMapping
-    public ResponseEntity<Long> addRoute(@RequestBody RouteDTO route) throws ValidationException {
+    public ResponseEntity<Long> addRoute(@RequestBody @Valid RouteDTO route) throws ValidationException {
         Long id = routeService.createFromDto(route);
-        return ResponseEntity.status(HttpStatus.CREATED).body(id);
+        return ResponseEntity.ok(id);
     }
 
 // Route - новый
 // id - старый
     @PutMapping("/{id}")
-    public ResponseEntity<?> updateRoute(@RequestBody RouteDTO route, @PathVariable Long id) throws ValidationException {
-        routeService.updateById(id, route);
+    public ResponseEntity<?> updateRoute(@RequestBody @Valid RouteDTO route, @PathVariable Long id) throws ValidationException {
+        routeService.updateById(id,route);
         return ResponseEntity.ok("updated");
     }
 
