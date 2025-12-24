@@ -37,7 +37,7 @@ public class CacheService {
             log.info("Cache Hits: {}", hitCount);
             log.info("Cache Misses: {}", missCount);
             log.info("Cache Puts: {}", putCount);
-            log.info("Hit Ratio: {:.2f}%", hitRatio);
+            log.info("Hit Ratio: {}%", hitRatio);
             
             String[] regionNames = statistics.getSecondLevelCacheRegionNames();
             log.info("Total Cache Regions: {}", regionNames.length);
@@ -49,42 +49,4 @@ public class CacheService {
             log.error("Error logging cache statistics", e);
         }
     }
-
-    public CacheStats getCacheStats() {
-        try {
-            Statistics statistics = entityManager.getEntityManagerFactory()
-                    .unwrap(SessionFactory.class)
-                    .getStatistics();
-
-            long hitCount = statistics.getSecondLevelCacheHitCount();
-            long missCount = statistics.getSecondLevelCacheMissCount();
-            long putCount = statistics.getSecondLevelCachePutCount();
-            long totalAccess = hitCount + missCount;
-            double hitRatio = totalAccess > 0 ? (double) hitCount / totalAccess * 100 : 0;
-
-            return new CacheStats(hitCount, missCount, putCount, hitRatio);
-        } catch (Exception e) {
-            log.error("Error getting cache statistics", e);
-            return new CacheStats(0, 0, 0, 0.0);
-        }
-    }
-
-    public void clearStatistics() {
-        try {
-            Statistics statistics = entityManager.getEntityManagerFactory()
-                    .unwrap(SessionFactory.class)
-                    .getStatistics();
-            statistics.clear();
-            log.info("Cache statistics cleared");
-        } catch (Exception e) {
-            log.error("Error clearing cache statistics", e);
-        }
-    }
-
-    public record CacheStats(
-            long hits,
-            long misses,
-            long puts,
-            double hitRatio
-    ) {}
 }

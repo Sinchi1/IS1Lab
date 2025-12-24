@@ -27,10 +27,13 @@ public class CacheConfig {
         global.nonClusteredDefault();
         global.cacheManagerName("hibernate-cache-manager");
         global.security().authorization().disable();
+        global.serialization()
+                .marshaller(new org.infinispan.commons.marshall.JavaSerializationMarshaller())
+                .allowList()
+                .addRegexps("org.hibernate.cache.internal.*", "org.truskovski.is1lab.*", "java.time.*");
 
         DefaultCacheManager cacheManager = new DefaultCacheManager(global.build());
 
-        // Настройка кеша для сущностей
         ConfigurationBuilder entityCacheConfig = new ConfigurationBuilder();
         entityCacheConfig
                 .clustering().cacheMode(CacheMode.LOCAL)
@@ -50,7 +53,6 @@ public class CacheConfig {
         cacheManager.defineConfiguration("org.truskovski.is1lab.store.entity.Coordinates", entityCacheConfig.build());
         cacheManager.defineConfiguration("org.truskovski.is1lab.store.entity.ImportStory", entityCacheConfig.build());
 
-        // Настройка кеша для запросов
         ConfigurationBuilder queryCacheConfig = new ConfigurationBuilder();
         queryCacheConfig
                 .clustering().cacheMode(CacheMode.LOCAL)
@@ -70,11 +72,19 @@ public class CacheConfig {
     }
 
     @Bean
+    public org.springframework.boot.autoconfigure.orm.jpa.HibernatePropertiesCustomizer hibernatePropertiesCustomizer(CacheManager cacheManager) {
+        return properties -> {
+            properties.put("hibernate.javax.cache.cache_manager", cacheManager);
+            properties.put("hibernate.jcache.cache_manager", cacheManager);
+        };
+    }
+
+    @Bean
     public CacheManager jCacheManager(EmbeddedCacheManager infinispanCacheManager) {
-        CachingProvider cachingProvider = Caching.getCachingProvider();
-        return cachingProvider.getCacheManager(
+        return new org.infinispan.jcache.embedded.JCacheManager(
                 URI.create(infinispanCacheManager.getCacheManagerConfiguration().cacheManagerName()),
-                infinispanCacheManager.getClass().getClassLoader()
+                infinispanCacheManager,
+                Caching.getCachingProvider()
         );
     }
 }

@@ -16,31 +16,15 @@ import org.truskovski.is1lab.Cache.service.CacheService;
 @RequiredArgsConstructor
 public class CacheLogger {
 
-    private boolean loggingEnabled = true;
-
     private final CacheService cacheService;
 
     @Around("execution(* org.truskovski.is1lab.store.repository.*.*(..))")
     public Object logCacheStatistics(ProceedingJoinPoint joinPoint) throws Throwable {
         Object result = joinPoint.proceed();
-        
-        if (loggingEnabled) {
-            String methodName = joinPoint.getSignature().toShortString();
-            log.debug("Cache statistics after calling: {}", methodName);
-            cacheService.logCacheStatistics();
-        }
-        
+        String methodName = joinPoint.getSignature().toShortString();
+        log.debug("Cache statistics after calling: {}", methodName);
+        cacheService.logCacheStatistics();
         return result;
-    }
-
-    public void enableLogging() {
-        this.loggingEnabled = true;
-        log.info("Cache statistics logging ENABLED");
-    }
-
-    public void disableLogging() {
-        this.loggingEnabled = false;
-        log.info("Cache statistics logging DISABLED");
     }
 
 }
