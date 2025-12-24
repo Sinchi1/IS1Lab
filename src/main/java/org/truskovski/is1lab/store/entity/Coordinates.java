@@ -15,6 +15,8 @@ import javax.validation.constraints.Min;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@Cacheable
+@org.hibernate.annotations.Cache(usage = org.hibernate.annotations.CacheConcurrencyStrategy.READ_WRITE)
 public class Coordinates {
     @Id
     @GeneratedValue( strategy = GenerationType.IDENTITY)
