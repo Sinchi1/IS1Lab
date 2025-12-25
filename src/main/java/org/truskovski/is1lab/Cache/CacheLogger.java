@@ -22,7 +22,7 @@ public class CacheLogger {
     public Object logCacheStatistics(ProceedingJoinPoint joinPoint) throws Throwable {
         Object result = joinPoint.proceed();
         String methodName = joinPoint.getSignature().toShortString();
-        log.debug("Cache statistics after calling: {}", methodName);
+        log.debug("Method called cache: {}", methodName);
         cacheService.logCacheStatistics();
         return result;
     }

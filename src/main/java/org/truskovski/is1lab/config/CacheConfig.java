@@ -5,14 +5,12 @@ import org.infinispan.configuration.cache.ConfigurationBuilder;
 import org.infinispan.configuration.global.GlobalConfigurationBuilder;
 import org.infinispan.manager.DefaultCacheManager;
 import org.infinispan.manager.EmbeddedCacheManager;
-import org.infinispan.protostream.SerializationContextInitializer;
 import org.infinispan.commons.dataconversion.MediaType;
 import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import javax.cache.CacheManager;
-import javax.cache.spi.CachingProvider;
 import javax.cache.Caching;
 import java.net.URI;
 import java.util.concurrent.TimeUnit;

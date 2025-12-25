@@ -21,11 +21,6 @@ public class CacheService {
                     .unwrap(SessionFactory.class)
                     .getStatistics();
 
-            if (!statistics.isStatisticsEnabled()) {
-                log.warn("Hibernate statistics are not enabled!");
-                return;
-            }
-
             long hitCount = statistics.getSecondLevelCacheHitCount();
             long missCount = statistics.getSecondLevelCacheMissCount();
             long putCount = statistics.getSecondLevelCachePutCount();
@@ -33,7 +28,7 @@ public class CacheService {
             long totalAccess = hitCount + missCount;
             double hitRatio = totalAccess > 0 ? (double) hitCount / totalAccess * 100 : 0;
 
-            log.info("=== L2 Cache Statistics ===");
+            log.info(" L2 Cache Statistics ");
             log.info("Cache Hits: {}", hitCount);
             log.info("Cache Misses: {}", missCount);
             log.info("Cache Puts: {}", putCount);
