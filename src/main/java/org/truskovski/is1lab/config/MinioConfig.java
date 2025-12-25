@@ -10,7 +10,7 @@ public class MinioConfig {
 
     @Bean
     public MinioClient minioClient() {
-        String url = "http://localhost:9000";
+        String url = "http://localhost:54331";
         String accessKey = "minio";
         String secretKey = "password";
         return MinioClient.builder()

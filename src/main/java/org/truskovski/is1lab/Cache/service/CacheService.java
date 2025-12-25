@@ -28,7 +28,7 @@ public class CacheService {
             long totalAccess = hitCount + missCount;
             double hitRatio = totalAccess > 0 ? (double) hitCount / totalAccess * 100 : 0;
 
-            log.info(" L2 Cache Statistics ");
+            log.info("L2 Cache ");
             log.info("Cache Hits: {}", hitCount);
             log.info("Cache Misses: {}", missCount);
             log.info("Cache Puts: {}", putCount);
