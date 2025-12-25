@@ -25,7 +25,7 @@ public class RouteControllerEvent {
     private final LocationServiceEvent locationServiceEvent;
 
     @PostMapping
-    public ResponseEntity<Long> addRoute(@RequestBody @Valid RouteDTO route) throws ValidationException {
+    public ResponseEntity<Long> addRoute(@RequestBody @Valid RouteDTO route) {
         Long id = routeService.createFromDto(route);
         return ResponseEntity.ok(id);
     }
@@ -33,7 +33,7 @@ public class RouteControllerEvent {
 // Route - новый
 // id - старый
     @PutMapping("/{id}")
-    public ResponseEntity<?> updateRoute(@RequestBody @Valid RouteDTO route, @PathVariable Long id) throws ValidationException {
+    public ResponseEntity<?> updateRoute(@RequestBody @Valid RouteDTO route, @PathVariable Long id) {
         routeService.updateById(id,route);
         return ResponseEntity.ok("updated");
     }

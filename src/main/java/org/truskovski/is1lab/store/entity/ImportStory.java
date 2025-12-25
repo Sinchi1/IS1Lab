@@ -5,6 +5,8 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.Cache;
+import org.hibernate.annotations.CacheConcurrencyStrategy;
 
 import javax.validation.constraints.NotBlank;
 
@@ -15,7 +17,7 @@ import javax.validation.constraints.NotBlank;
 @NoArgsConstructor
 @AllArgsConstructor
 @Cacheable
-@org.hibernate.annotations.Cache(usage = org.hibernate.annotations.CacheConcurrencyStrategy.READ_WRITE)
+@Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
 public class ImportStory {
 
     @Id
@@ -25,6 +27,9 @@ public class ImportStory {
     @Column(nullable = false)
     @NotBlank
     private String title;
+
+    @Column(name = "minio_object_key")
+    private String minioObjectKey;
 
     public ImportStory(String originalFilename) {
         this.title = originalFilename;

@@ -3,9 +3,11 @@ package org.truskovski.is1lab.config;
 import org.infinispan.configuration.cache.CacheMode;
 import org.infinispan.configuration.cache.ConfigurationBuilder;
 import org.infinispan.configuration.global.GlobalConfigurationBuilder;
+import org.infinispan.jcache.embedded.JCacheManager;
 import org.infinispan.manager.DefaultCacheManager;
 import org.infinispan.manager.EmbeddedCacheManager;
 import org.infinispan.commons.dataconversion.MediaType;
+import org.springframework.boot.autoconfigure.orm.jpa.HibernatePropertiesCustomizer;
 import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -70,7 +72,7 @@ public class CacheConfig {
     }
 
     @Bean
-    public org.springframework.boot.autoconfigure.orm.jpa.HibernatePropertiesCustomizer hibernatePropertiesCustomizer(CacheManager cacheManager) {
+    public HibernatePropertiesCustomizer hibernatePropertiesCustomizer(CacheManager cacheManager) {
         return properties -> {
             properties.put("hibernate.javax.cache.cache_manager", cacheManager);
             properties.put("hibernate.jcache.cache_manager", cacheManager);
@@ -79,7 +81,7 @@ public class CacheConfig {
 
     @Bean
     public CacheManager jCacheManager(EmbeddedCacheManager infinispanCacheManager) {
-        return new org.infinispan.jcache.embedded.JCacheManager(
+        return new JCacheManager(
                 URI.create(infinispanCacheManager.getCacheManagerConfiguration().cacheManagerName()),
                 infinispanCacheManager,
                 Caching.getCachingProvider()

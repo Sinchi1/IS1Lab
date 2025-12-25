@@ -1,6 +1,7 @@
 package org.truskovski.is1lab.Event.services.filecontentservice.impl;
 
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.dataformat.yaml.YAMLMapper;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -26,11 +27,23 @@ public class FileContentParser implements FileConverterInterface<MultipartFile, 
     final YAMLMapper yamlMapper;
 
     public List<Route> parseJsonToRouteDTO(MultipartFile file, Class<Route> clazz) throws IOException {
-        return mapper.readValue(file.getInputStream(), new TypeReference<List<Route>>() {});
+        JsonNode node = mapper.readTree(file.getInputStream());
+        if (node.isArray()) {
+            return mapper.readerFor(new TypeReference<List<Route>>() {}).readValue(node);
+        } else {
+            Route route = mapper.readerFor(clazz).readValue(node);
+            return java.util.Collections.singletonList(route);
+        }
     }
 
     public List<Route> parseYamlToRouteDTO(MultipartFile file, Class<Route> clazz) throws IOException {
-            return yamlMapper.readValue(file.getInputStream(), new TypeReference<List<Route>>(){});
+        JsonNode node = yamlMapper.readTree(file.getInputStream());
+        if (node.isArray()) {
+            return yamlMapper.readerFor(new TypeReference<List<Route>>() {}).readValue(node);
+        } else {
+            Route route = yamlMapper.readerFor(clazz).readValue(node);
+            return java.util.Collections.singletonList(route);
+        }
     }
 
 }

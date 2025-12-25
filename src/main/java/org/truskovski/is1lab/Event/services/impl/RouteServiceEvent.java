@@ -52,9 +52,6 @@ public class RouteServiceEvent implements RepositoryServiceInterfaceEvent<Route,
         routeRepository.saveAll(entities);
     }
 
-    /*
-    * Это ужасно, но оказалось необходимо...
-    */
     @Transactional(isolation = Isolation.REPEATABLE_READ)
     public void updateById(Long id, RouteDTO dto) {
         Route old = routeRepository.findById(id)

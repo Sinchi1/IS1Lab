@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 import org.truskovski.is1lab.Event.services.filecontentservice.impl.FileContentParser;
+import org.truskovski.is1lab.Event.services.impl.DistributedTransactionManager;
 import org.truskovski.is1lab.Event.services.impl.ImportStoryEvent;
 import org.truskovski.is1lab.Event.services.impl.RouteServiceEvent;
 import org.truskovski.is1lab.Event.services.validators.impl.RouteValidator;
@@ -27,6 +28,7 @@ public class FileControllerEvent {
     final private FileContentParser fileContentParser;
     final private RouteValidator routeValidator;
     final private ImportStoryEvent serviceEvent;
+    final private DistributedTransactionManager transactionManager;
 
     @PostMapping("/multifile")
     public ResponseEntity<ApiStatus> uploadFile(@RequestParam List<MultipartFile> file) throws IOException {
@@ -35,7 +37,6 @@ public class FileControllerEvent {
                     .status(HttpStatus.BAD_REQUEST)
                     .body(new ApiStatus("File is empty"));
         }
-        List<Route> parsed;
         for (MultipartFile multipartFile : file) {
             String fileName = multipartFile.getOriginalFilename();
             if (Objects.isNull(fileName)) {
@@ -43,25 +44,33 @@ public class FileControllerEvent {
                         .status(HttpStatus.BAD_REQUEST)
                         .body(new ApiStatus("unrecognized file name"));
             }
-            if (fileName.endsWith(".yml") || fileName.endsWith(".yaml")) {
-                parsed = fileContentParser.parseYamlToRouteDTO(multipartFile, Route.class);
-            } else if (fileName.endsWith(".json")) {
-                parsed = fileContentParser.parseJsonToRouteDTO(multipartFile, Route.class);
-            }
-            else{
-                return ResponseEntity
-                        .status(HttpStatus.BAD_REQUEST)
-                        .body(new ApiStatus("Unresolved format"));
-            }
-            parsed.forEach(route -> {
+            transactionManager.executeImportTransaction(multipartFile, (f, key) -> {
                 try {
-                    routeValidator.validate(route);
-                } catch (ValidationException e) {
-                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+                    List<Route> parsed;
+                    if (fileName.endsWith(".yml") || fileName.endsWith(".yaml")) {
+                        parsed = fileContentParser.parseYamlToRouteDTO(f, Route.class);
+                    } else if (fileName.endsWith(".json")) {
+                        parsed = fileContentParser.parseJsonToRouteDTO(f, Route.class);
+                    } else {
+                        throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unresolved format");
+                    }
+                    parsed.forEach(route -> {
+                        try {
+                            routeValidator.validate(route);
+                        } catch (ValidationException e) {
+                            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+                        }
+                    });
+
+                    ImportStory story = new ImportStory(f.getOriginalFilename());
+                    story.setMinioObjectKey(key);
+                    serviceEvent.save(story);
+
+                    routeServiceEvent.saveAll(parsed);
+                } catch (IOException e) {
+                    throw new RuntimeException("Error parsing file", e);
                 }
             });
-            serviceEvent.save(new ImportStory(multipartFile.getOriginalFilename()));
-            routeServiceEvent.saveAll(parsed);
         }
         return ResponseEntity.ok().body(new ApiStatus("File(`s) uploaded"));
     }
