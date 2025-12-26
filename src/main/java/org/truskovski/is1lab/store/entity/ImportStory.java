@@ -9,6 +9,7 @@ import org.hibernate.annotations.Cache;
 import org.hibernate.annotations.CacheConcurrencyStrategy;
 
 import javax.validation.constraints.NotBlank;
+import java.time.ZonedDateTime;
 
 @Entity
 @Table
@@ -28,8 +29,14 @@ public class ImportStory {
     @NotBlank
     private String title;
 
-    @Column(name = "minio_object_key")
+    @Column(nullable = false)
+    private ZonedDateTime date;
+
+    @Column(name = "minio_object_key", nullable = true)
     private String minioObjectKey;
+
+    @Column(nullable = false)
+    private boolean successes;
 
     public ImportStory(String originalFilename) {
         this.title = originalFilename;

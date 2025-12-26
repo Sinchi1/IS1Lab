@@ -10,6 +10,7 @@ import org.hibernate.annotations.Cache;
 
 import javax.validation.constraints.Min;
 import javax.validation.constraints.Size;
+import java.time.ZonedDateTime;
 
 @Entity
 @Table
@@ -34,7 +35,7 @@ public class Route {
     private Coordinates coordinates; //Поле не может быть null
 
     @Column(name = "creationDate", nullable = false, updatable = false)
-    private java.time.ZonedDateTime creationDate; //Поле не может быть null, Значение этого поля должно генерироваться автоматически
+    private ZonedDateTime creationDate; //Поле не может быть null, Значение этого поля должно генерироваться автоматически
 
     @ManyToOne(cascade = CascadeType.ALL)
     @JoinColumn(name = "Location_id_from")

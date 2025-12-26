@@ -17,6 +17,7 @@ import org.truskovski.is1lab.store.entity.ImportStory;
 import org.truskovski.is1lab.store.entity.Route;
 
 import java.io.IOException;
+import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.Objects;
 
@@ -63,11 +64,17 @@ public class FileControllerEvent {
                     });
 
                     ImportStory story = new ImportStory(f.getOriginalFilename());
+                    story.setDate(ZonedDateTime.now());
+                    story.setSuccesses(true);
                     story.setMinioObjectKey(key);
                     serviceEvent.save(story);
 
                     routeServiceEvent.saveAll(parsed);
                 } catch (IOException e) {
+                    ImportStory story = new ImportStory(f.getOriginalFilename());
+                    story.setDate(ZonedDateTime.now());
+                    story.setSuccesses(false);
+                    serviceEvent.save(story);
                     throw new RuntimeException("Error parsing file", e);
                 }
             });
